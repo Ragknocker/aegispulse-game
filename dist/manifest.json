@@ -1,36 +1,36 @@
 {
   "itchio": {
     "zip_path": "C:\\Users\\Abhinav\\.gemini\\antigravity\\scratch\\aegis-pulse-studio\\dist\\aegis-pulse-itchio.zip",
-    "zip_size_bytes": 140770,
-    "extracted_size_bytes": 211351,
+    "zip_size_bytes": 142338,
+    "extracted_size_bytes": 214929,
     "max_single_file_bytes": 47747,
-    "file_count": 14,
-    "sha256": "35b2bad8874d86eb7587936664eafe8da69179f44cade0b4bd57c2117b825a61"
+    "file_count": 15,
+    "sha256": "af07807118e95c70d29df607d26636ce10ecccb26675a51ef1aa6063925bffbb"
   },
   "crazygames": {
     "zip_path": "C:\\Users\\Abhinav\\.gemini\\antigravity\\scratch\\aegis-pulse-studio\\dist\\aegis-pulse-crazygames.zip",
-    "zip_size_bytes": 140803,
-    "extracted_size_bytes": 211425,
+    "zip_size_bytes": 142371,
+    "extracted_size_bytes": 215003,
     "max_single_file_bytes": 47747,
-    "file_count": 14,
-    "sha256": "d220d89c0f188b7210c05364914461fa452de68b50ef3dde9fcea1c929c55077"
+    "file_count": 15,
+    "sha256": "343d814bfa7fcc4621d366185f92f0c2978f35c3af58a9cb0f9942a5d8d0da94"
   },
   "poki": {
     "zip_path": "C:\\Users\\Abhinav\\.gemini\\antigravity\\scratch\\aegis-pulse-studio\\dist\\aegis-pulse-poki.zip",
-    "zip_size_bytes": 140806,
-    "extracted_size_bytes": 211426,
+    "zip_size_bytes": 142372,
+    "extracted_size_bytes": 215004,
     "max_single_file_bytes": 47747,
-    "file_count": 14,
-    "sha256": "6d8b83aea75751f89a09e771a6beb77ff34513cf637513256143a7d9376fb6dc"
+    "file_count": 15,
+    "sha256": "f0fabd9637930fc4fe1b413945c38c308275a1d5b148f0469fdb2bfd82855939"
   },
   "standalone": {
     "path": "C:\\Users\\Abhinav\\.gemini\\antigravity\\scratch\\aegis-pulse-studio\\dist\\AegisPulse_Standalone.html",
-    "size_bytes": 99145,
-    "sha256": "ec372d50d4bea32a3f73358580f68ccf3327082e55d179af87e1ecd2637de649"
+    "size_bytes": 102747,
+    "sha256": "7dc3728d2dd8ef2d2298dad7305d5a5e6c67598d9b39bf3d3d1a090fddf1fcce"
   },
   "supporter_pack": {
     "zip_path": "C:\\Users\\Abhinav\\.gemini\\antigravity\\scratch\\aegis-pulse-studio\\dist\\aegis-pulse-commander-pack.zip",
-    "zip_size_bytes": 112387,
-    "sha256": "9d98eeb331099f17cae45ed4cebd980b8c9b67b7096649149b70fc2ac416db54"
+    "zip_size_bytes": 113543,
+    "sha256": "d5d971a78d6b4ab7e54e4ddf798b86728977ae066ef39dee95d525eca5a16c04"
   }
 }

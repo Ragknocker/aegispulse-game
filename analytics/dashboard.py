@@ -66,16 +66,38 @@ if rev_df.empty:
 else:
     st.dataframe(rev_df, use_container_width=True)
 
-with st.expander("Log Verified Real Payout"):
+with st.expander("Log Verified Real Payout (Google Pay / UPI / International Portals)"):
     with st.form("log_rev"):
         r_date = st.date_input("Date")
-        r_plat = st.selectbox("Platform", ["itch.io", "CrazyGames", "GameJolt", "Ko-fi", "Other"])
-        r_type = st.selectbox("Source", ["Tip / PWYW", "Supporter Pack", "Ad Rev-Share", "Sponsorship"])
-        r_gross = st.number_input("Gross USD", min_value=0.0, step=0.5)
-        r_fee = st.number_input("Processor/Platform Fee USD", min_value=0.0, step=0.1)
-        r_notes = st.text_input("Reference / Payout ID")
+        r_plat = st.selectbox(
+            "Platform / Rail",
+            [
+                "Google Pay / UPI (Direct)",
+                "Razorpay / Cashfree (GPay)",
+                "itch.io -> Payoneer (Indian Bank)",
+                "CrazyGames -> Bank / PayPal",
+                "Game Jolt -> Bank / PayPal",
+                "Other",
+            ],
+        )
+        r_type = st.selectbox("Source", ["Tip / UPI", "Supporter Pack", "Ad Rev-Share", "Sponsorship"])
+        r_curr = st.radio("Entry Currency", ["INR (₹)", "USD ($)"], horizontal=True)
+        r_gross = st.number_input("Gross Amount", min_value=0.0, step=10.0)
+        r_fee = st.number_input("Gateway / Bank Fee", min_value=0.0, step=1.0)
+        r_inr_per_usd = st.number_input("INR per USD (used when INR selected)", min_value=1.0, value=85.0, step=0.5)
+        r_notes = st.text_input("UTR / Reference / Payout ID")
         if st.form_submit_button("Save Verified Entry"):
-            net = round(max(0.0, r_gross - r_fee), 2)
+            net_orig = max(0.0, r_gross - r_fee)
+            if r_curr == "INR (₹)":
+                gross_usd = round(r_gross / r_inr_per_usd, 2)
+                fee_usd = round(r_fee / r_inr_per_usd, 2)
+                net = round(net_orig / r_inr_per_usd, 2)
+                notes_full = f"₹{net_orig:.2f} INR | {r_notes}".strip(" |")
+            else:
+                gross_usd = round(r_gross, 2)
+                fee_usd = round(r_fee, 2)
+                net = round(net_orig, 2)
+                notes_full = r_notes
             with closing(sqlite3.connect(DB_PATH)) as conn:
                 with conn:
                     conn.execute(
@@ -83,7 +105,7 @@ with st.expander("Log Verified Real Payout"):
                         INSERT INTO revenue_ledger (recorded_date, platform, source_type, gross_usd, platform_fee_usd, net_usd, notes)
                         VALUES (?, ?, ?, ?, ?, ?, ?)
                         """,
-                        (r_date.isoformat(), r_plat, r_type, r_gross, r_fee, net, r_notes),
+                        (r_date.isoformat(), r_plat, r_type, gross_usd, fee_usd, net, notes_full),
                     )
-            st.success(f"Recorded verified net ${net:.2f} USD.")
+            st.success(f"Recorded verified net ${net:.2f} USD ({notes_full}).")
             st.rerun()

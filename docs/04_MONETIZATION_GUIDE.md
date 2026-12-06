@@ -8,9 +8,25 @@
 
 ---
 
-## 2. Phase 1 Revenue Channels (₹0 Upfront)
+## 2. Receiving Earnings in India via Google Pay / UPI & Bank Payouts
 
-### A. itch.io Pay-What-You-Want (PWYW) + Optional Supporter Pack
+### A. Direct Google Pay / UPI on Your Own Web Build (GitHub Pages & Standalone)
+- **Built-in Integration:** [payments.js](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/game/src/platform/payments.js) powers the **Supporter Info** modal (`upi://pay` deep link + hosted Razorpay/Cashfree Google Pay checkout button).
+- **Recommended Setup (₹0 Upfront):**
+  1. Create a free **Razorpay** or **Cashfree** account (PAN + Indian bank KYC; `₹0` setup / `₹0` monthly fee, ~`2%` per transaction), create a **Payment Page** for the `₹99` Commander Pack / Tip (which natively supports **Google Pay**, UPI, and Cards), and paste its URL into `PAYMENT_CONFIG.razorpayOrCashfreeUrl`.
+  2. Optionally set `PAYMENT_CONFIG.upiVpa` to a **Merchant UPI VPA** (avoid personal P2P UPI handles for commercial sales to prevent NPCI/bank warnings).
+  3. Re-run `package_release.py` so `AegisPulse_Standalone.html` and `dist/` reflect your live link. *(Automatically hidden on CrazyGames & Poki via `isPortalRestricted()`.)*
+
+### B. International Portals -> Your Indian Bank Account (Linked to Google Pay)
+International game portals (`itch.io`, `CrazyGames`, `Game Jolt`, `Poki`) do **not** pay directly to a `@okaxis` UPI ID—they settle in USD via **Payoneer** or **PayPal** directly into your Indian bank account, which you immediately access via **Google Pay**:
+- **itch.io (Recommended for India):** Use **"Collected by itch.io and paid later"** + **Payoneer** (low ~$3 itch payout transfer + ~2% Payoneer bank deposit fee; supports FEMA/FIRC records). Stripe India is invite-only, so avoid "Direct to You" via Stripe.
+- **CrazyGames / Game Jolt / Poki:** Connect **Payoneer** or **PayPal / Wire Transfer** in each portal's payout settings so USD earnings sweep into your Google Pay-linked Indian bank account.
+
+---
+
+## 3. Phase 1 Revenue Channels (₹0 Upfront)
+
+### A. itch.io Pay-What-You-Want (PWYW) + Optional `$2.99` Commander Pack
 - **Setup:** Set project pricing to **Free / Donations Enabled** (or `$0+` PWYW with suggested `$2` / `$5`), and set itch.io Open Revenue Sharing slider to `0%`–`10%` (creator choice).
 - **Processor Costs:** Standard Stripe/PayPal processing (`$0.30 + 2.9%` per transaction).
 - **Supporter Pack Idea (Zero Paywall):** Offer a downloadable **$2.99 "Commander Pack"** on itch.io containing `AegisPulse_Standalone.html` (offline Windows copy), high-res wallpapers (`banner_1280x720.png`, `portrait_600x800.png`), and the full GDD PDF/Markdown.

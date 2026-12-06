@@ -595,8 +595,9 @@ code {
           <h2>SUPPORT AEGIS PULSE (₹0 FREE-TO-PLAY)</h2>
           <p class="subtitle">100% of gameplay, sectors, and upgrades are earnable for free with zero paywalls.</p>
           <div class="guide-box">
-            <p>If you enjoy <strong>Aegis Pulse: Grid Defense</strong>, you can support future sectors &amp; Steam/Android ports via optional itch.io tips or supporter packs.</p>
-            <p class="muted-text">Zero fabricated perks, zero pay-to-win walls. Thank you for playing!</p>
+            <p>If you enjoy <strong>Aegis Pulse: Grid Defense</strong>, you can support future sectors via <strong>Google Pay / UPI (India)</strong> or optional itch.io Commander Packs.</p>
+            <div id="supporter-payment-box" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"></div>
+            <p id="supporter-payment-note" class="muted-text" style="margin-top:8px"></p>
           </div>
           <div class="modal-footer">
             <button id="btn-supporter-close" class="btn btn-primary">Back to Command</button>
@@ -2164,6 +2165,45 @@ class AnalyticsClient {
   }
 }
 
+// --- payments.js ---
+/**
+ * Google Pay / UPI & Gateway Checkout Configuration for Aegis Pulse: Grid Defense.
+ * Automatically hidden inside strict ad portals (CrazyGames / Poki) via PlatformSDKAdapter.
+ *
+ * Configure either:
+ * 1) razorpayOrCashfreeUrl: Hosted Google Pay + UPI checkout link (recommended for India commercial sales, ₹0 setup).
+ * 2) upiVpa: Verified Merchant UPI ID (e.g., "yourname@okaxis") for direct upi://pay mobile intents.
+ */
+const PAYMENT_CONFIG = {
+  payeeName: "Aegis Pulse Studio",
+  upiVpa: "", // Set your Merchant UPI ID here, e.g. "studio@okicici"
+  merchantCode: "5734", // MCC 5734: Computer Software Stores
+  suggestedAmountInr: 99,
+  razorpayOrCashfreeUrl: "", // Optional hosted Razorpay/Cashfree Google Pay Payment Page URL
+  itchUrl: "https://itch.io/", // Update with your published itch.io game URL
+};
+function buildUpiDeepLink({
+  vpa = PAYMENT_CONFIG.upiVpa,
+  payeeName = PAYMENT_CONFIG.payeeName,
+  amountInr = PAYMENT_CONFIG.suggestedAmountInr,
+  merchantCode = PAYMENT_CONFIG.merchantCode,
+  note = "Aegis Pulse Commander Support",
+} = {}) {
+  const cleanVpa = String(vpa || "").trim();
+  if (!cleanVpa || !cleanVpa.includes("@")) return null;
+  const txnRef = `AP${Date.now().toString(36).toUpperCase()}`;
+  const params = new URLSearchParams({
+    pa: cleanVpa,
+    pn: payeeName,
+    mc: merchantCode,
+    tr: txnRef,
+    tn: note,
+    am: Number(amountInr).toFixed(2),
+    cu: "INR",
+  });
+  return `upi://pay?${params.toString()}`;
+}
+
 // --- sdk_adapter.js ---
 /**
  * Unified Web Portal & Monetization SDK Adapter.
@@ -2256,6 +2296,7 @@ class PlatformSDKAdapter {
 
 
 
+
 const storage = new SafeStorage();
 const sdk = new PlatformSDKAdapter();
 const analytics = new AnalyticsClient();
@@ -2315,6 +2356,8 @@ const menuStats = document.getElementById("menu-stats");
 const btnDeploy = document.getElementById("btn-deploy");
 const btnSupporter = document.getElementById("btn-supporter");
 const btnSupporterClose = document.getElementById("btn-supporter-close");
+const supporterPaymentBox = document.getElementById("supporter-payment-box");
+const supporterPaymentNote = document.getElementById("supporter-payment-note");
 
 const draftTitle = document.getElementById("draft-title");
 const draftSubtitle = document.getElementById("draft-subtitle");
@@ -2811,7 +2854,54 @@ btnEndMenu.addEventListener("click", () => {
   overlayMenu.classList.remove("hidden");
 });
 
-btnSupporter.addEventListener("click", () => overlaySupporter.classList.remove("hidden"));
+function renderSupporterModal() {
+  supporterPaymentBox.innerHTML = "";
+  const upiLink = buildUpiDeepLink();
+  const gatewayUrl = String(PAYMENT_CONFIG.razorpayOrCashfreeUrl || "").trim();
+
+  if (gatewayUrl) {
+    const a = document.createElement("a");
+    a.href = gatewayUrl;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.className = "btn btn-primary btn-sm";
+    a.textContent = `Pay ₹${PAYMENT_CONFIG.suggestedAmountInr} via Google Pay / UPI`;
+    supporterPaymentBox.appendChild(a);
+  }
+
+  if (upiLink) {
+    const upiBtn = document.createElement("a");
+    upiBtn.href = upiLink;
+    upiBtn.className = "btn btn-accent btn-sm";
+    upiBtn.textContent = `Open Google Pay / UPI App (₹${PAYMENT_CONFIG.suggestedAmountInr})`;
+    supporterPaymentBox.appendChild(upiBtn);
+
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "btn btn-ghost btn-sm";
+    copyBtn.textContent = `Copy UPI ID (${PAYMENT_CONFIG.upiVpa})`;
+    copyBtn.addEventListener("click", () => {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(PAYMENT_CONFIG.upiVpa).catch(() => {});
+        copyBtn.textContent = "Copied UPI ID!";
+      }
+    });
+    supporterPaymentBox.appendChild(copyBtn);
+  }
+
+  if (!gatewayUrl && !upiLink) {
+    supporterPaymentNote.textContent =
+      "Setup required: add your Razorpay/Cashfree Google Pay URL or Merchant UPI ID in game/src/platform/payments.js before publishing to enable live ₹ payments.";
+  } else {
+    supporterPaymentNote.textContent =
+      "Payments go directly to the creator's verified Indian bank / Google Pay-linked merchant account. Zero pay-to-win perks.";
+  }
+}
+
+btnSupporter.addEventListener("click", () => {
+  renderSupporterModal();
+  overlaySupporter.classList.remove("hidden");
+});
 btnSupporterClose.addEventListener("click", () => overlaySupporter.classList.add("hidden"));
 
 for (const tabBtn of document.querySelectorAll(".tab-btn")) {

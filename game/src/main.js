@@ -17,6 +17,7 @@ import {
 import { GameSimulation, metaUpgradeCost } from "./engine/simulation.js";
 import { SafeStorage } from "./engine/storage.js";
 import { AnalyticsClient } from "./platform/analytics_client.js";
+import { PAYMENT_CONFIG, buildUpiDeepLink } from "./platform/payments.js";
 import { PlatformSDKAdapter } from "./platform/sdk_adapter.js";
 
 const storage = new SafeStorage();
@@ -78,6 +79,8 @@ const menuStats = document.getElementById("menu-stats");
 const btnDeploy = document.getElementById("btn-deploy");
 const btnSupporter = document.getElementById("btn-supporter");
 const btnSupporterClose = document.getElementById("btn-supporter-close");
+const supporterPaymentBox = document.getElementById("supporter-payment-box");
+const supporterPaymentNote = document.getElementById("supporter-payment-note");
 
 const draftTitle = document.getElementById("draft-title");
 const draftSubtitle = document.getElementById("draft-subtitle");
@@ -574,7 +577,54 @@ btnEndMenu.addEventListener("click", () => {
   overlayMenu.classList.remove("hidden");
 });
 
-btnSupporter.addEventListener("click", () => overlaySupporter.classList.remove("hidden"));
+function renderSupporterModal() {
+  supporterPaymentBox.innerHTML = "";
+  const upiLink = buildUpiDeepLink();
+  const gatewayUrl = String(PAYMENT_CONFIG.razorpayOrCashfreeUrl || "").trim();
+
+  if (gatewayUrl) {
+    const a = document.createElement("a");
+    a.href = gatewayUrl;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.className = "btn btn-primary btn-sm";
+    a.textContent = `Pay ₹${PAYMENT_CONFIG.suggestedAmountInr} via Google Pay / UPI`;
+    supporterPaymentBox.appendChild(a);
+  }
+
+  if (upiLink) {
+    const upiBtn = document.createElement("a");
+    upiBtn.href = upiLink;
+    upiBtn.className = "btn btn-accent btn-sm";
+    upiBtn.textContent = `Open Google Pay / UPI App (₹${PAYMENT_CONFIG.suggestedAmountInr})`;
+    supporterPaymentBox.appendChild(upiBtn);
+
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "btn btn-ghost btn-sm";
+    copyBtn.textContent = `Copy UPI ID (${PAYMENT_CONFIG.upiVpa})`;
+    copyBtn.addEventListener("click", () => {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(PAYMENT_CONFIG.upiVpa).catch(() => {});
+        copyBtn.textContent = "Copied UPI ID!";
+      }
+    });
+    supporterPaymentBox.appendChild(copyBtn);
+  }
+
+  if (!gatewayUrl && !upiLink) {
+    supporterPaymentNote.textContent =
+      "Setup required: add your Razorpay/Cashfree Google Pay URL or Merchant UPI ID in game/src/platform/payments.js before publishing to enable live ₹ payments.";
+  } else {
+    supporterPaymentNote.textContent =
+      "Payments go directly to the creator's verified Indian bank / Google Pay-linked merchant account. Zero pay-to-win perks.";
+  }
+}
+
+btnSupporter.addEventListener("click", () => {
+  renderSupporterModal();
+  overlaySupporter.classList.remove("hidden");
+});
 btnSupporterClose.addEventListener("click", () => overlaySupporter.classList.add("hidden"));
 
 for (const tabBtn of document.querySelectorAll(".tab-btn")) {

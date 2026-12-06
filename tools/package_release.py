@@ -78,6 +78,7 @@ def build_standalone_html(out_path: Path) -> dict:
         GAME_DIR / "src" / "engine" / "simulation.js",
         GAME_DIR / "src" / "audio" / "synth.js",
         GAME_DIR / "src" / "platform" / "analytics_client.js",
+        GAME_DIR / "src" / "platform" / "payments.js",
         GAME_DIR / "src" / "platform" / "sdk_adapter.js",
         GAME_DIR / "src" / "main.js",
     ]

@@ -5,6 +5,7 @@ import { MAPS, META_UPGRADES, TOWERS } from "../game/src/engine/catalog.js";
 import { generateEndlessLevel } from "../game/src/engine/level_gen.js";
 import { GameSimulation, buildWaveQueue, metaUpgradeCost } from "../game/src/engine/simulation.js";
 import { SafeStorage, defaultMetaState } from "../game/src/engine/storage.js";
+import { buildUpiDeepLink } from "../game/src/platform/payments.js";
 
 test("SafeStorage handles throwing Incognito localStorage without crashing", () => {
   const brokenBackend = {
@@ -214,4 +215,13 @@ test("Endless wave queue scaling supports Wave 25+ with Vanguard and multiple Ov
   assert.equal(sim.endlessOverdrive, true);
   assert.equal(sim.totalWaves, Infinity);
   assert.equal(sim.phase, "draft");
+});
+
+test("UPI / Google Pay deep link builder formats valid merchant URI and guards empty VPA", () => {
+  assert.equal(buildUpiDeepLink({ vpa: "" }), null);
+  const uri = buildUpiDeepLink({ vpa: "studio@okaxis", amountInr: 99 });
+  assert.ok(uri.startsWith("upi://pay?"));
+  assert.ok(uri.includes("pa=studio%40okaxis"));
+  assert.ok(uri.includes("am=99.00"));
+  assert.ok(uri.includes("cu=INR"));
 });

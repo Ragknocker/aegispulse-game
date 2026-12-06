@@ -111,6 +111,21 @@ class AnalyticsAndBuildTests(unittest.TestCase):
             cg_html = zf.read("index.html").decode("utf-8")
             self.assertIn("crazygames-sdk-v3.js", cg_html)
 
+        # Verify Poki package rules & SDK injection
+        poki = manifest["poki"]
+        self.assertLessEqual(poki["extracted_size_bytes"], CG_MAX_TOTAL_BYTES)
+        self.assertLessEqual(poki["file_count"], CG_MAX_FILES)
+        with zipfile.ZipFile(poki["zip_path"], "r") as zf:
+            poki_html = zf.read("index.html").decode("utf-8")
+            self.assertIn("poki-sdk.js", poki_html)
+
+        # Verify Supporter Pack ZIP
+        sup = manifest["supporter_pack"]
+        with zipfile.ZipFile(sup["zip_path"], "r") as zf:
+            sup_names = zf.namelist()
+            self.assertIn("AegisPulse_Standalone.html", sup_names)
+            self.assertIn("docs/Aegis_Pulse_GDD.md", sup_names)
+
         # Verify Standalone single-file HTML JS syntax via node --check
         standalone_html = Path(manifest["standalone"]["path"]).read_text(encoding="utf-8")
         match = re.search(r"<script>\n([\s\S]*?)\n</script>", standalone_html)

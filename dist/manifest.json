@@ -13,7 +13,15 @@
     "extracted_size_bytes": 211425,
     "max_single_file_bytes": 47747,
     "file_count": 14,
-    "sha256": "d9ed50fec6c6c93022dd6b5e5f89e0805f757b3f6404d4da7dda38feaf828e8e"
+    "sha256": "d220d89c0f188b7210c05364914461fa452de68b50ef3dde9fcea1c929c55077"
+  },
+  "poki": {
+    "zip_path": "C:\\Users\\Abhinav\\.gemini\\antigravity\\scratch\\aegis-pulse-studio\\dist\\aegis-pulse-poki.zip",
+    "zip_size_bytes": 140806,
+    "extracted_size_bytes": 211426,
+    "max_single_file_bytes": 47747,
+    "file_count": 14,
+    "sha256": "6d8b83aea75751f89a09e771a6beb77ff34513cf637513256143a7d9376fb6dc"
   },
   "standalone": {
     "path": "C:\\Users\\Abhinav\\.gemini\\antigravity\\scratch\\aegis-pulse-studio\\dist\\AegisPulse_Standalone.html",
@@ -23,6 +31,6 @@
   "supporter_pack": {
     "zip_path": "C:\\Users\\Abhinav\\.gemini\\antigravity\\scratch\\aegis-pulse-studio\\dist\\aegis-pulse-commander-pack.zip",
     "zip_size_bytes": 112387,
-    "sha256": "1871c7a8af6dc27d70b710f8e8493149d503d5a593a8ff5fc1baa4be2b2e701e"
+    "sha256": "9d98eeb331099f17cae45ed4cebd980b8c9b67b7096649149b70fc2ac416db54"
   }
 }

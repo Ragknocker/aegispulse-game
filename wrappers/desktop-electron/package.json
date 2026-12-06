@@ -1,0 +1,30 @@
+{
+  "name": "aegis-pulse-desktop",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Offline Windows/Linux/macOS Electron wrapper for Aegis Pulse: Grid Defense (Phase 3: $100 Steam Direct)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.ragknocker.aegispulse.desktop",
+    "productName": "Aegis Pulse Grid Defense",
+    "files": [
+      "main.js",
+      {
+        "from": "../../game",
+        "to": "game"
+      }
+    ],
+    "win": {
+      "icon": "../../game/assets/icon_512.png",
+      "target": "nsis"
+    }
+  }
+}

@@ -121,10 +121,19 @@ def package_all() -> dict:
     assert cg_info["extracted_size_bytes"] <= CG_MAX_TOTAL_BYTES
     assert cg_info["file_count"] <= CG_MAX_FILES
 
-    # 3. Standalone Offline Windows HTML
+    # 3. Poki HTML5 ZIP (injects official Poki SDK v2 script tag in <head>)
+    poki_index = raw_index.replace(
+        "</head>",
+        '  <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>\n</head>',
+    )
+    poki_info = build_zip(DIST_DIR / "aegis-pulse-poki.zip", files, index_override=poki_index)
+    assert poki_info["extracted_size_bytes"] <= CG_MAX_TOTAL_BYTES
+    assert poki_info["file_count"] <= CG_MAX_FILES
+
+    # 4. Standalone Offline Windows HTML
     standalone_info = build_standalone_html(DIST_DIR / "AegisPulse_Standalone.html")
 
-    # 4. Optional Supporter Pack ZIP (for itch.io $2.99+ / PWYW tier, zero pay-to-win)
+    # 5. Optional Supporter Pack ZIP (for itch.io $2.99+ / PWYW tier, zero pay-to-win)
     supporter_zip = DIST_DIR / "aegis-pulse-commander-pack.zip"
     supporter_items = [
         (DIST_DIR / "AegisPulse_Standalone.html", "AegisPulse_Standalone.html"),
@@ -146,6 +155,7 @@ def package_all() -> dict:
     manifest = {
         "itchio": itch_info,
         "crazygames": cg_info,
+        "poki": poki_info,
         "standalone": standalone_info,
         "supporter_pack": supporter_info,
     }

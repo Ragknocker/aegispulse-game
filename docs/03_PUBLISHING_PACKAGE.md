@@ -4,8 +4,10 @@
 Generated automatically by `package_release.py`:
 - **itch.io / Game Jolt / Newgrounds HTML5 Build:** [aegis-pulse-itchio.zip](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/dist/aegis-pulse-itchio.zip) (`index.html` at root, `14` files, `< 220 KB` extracted)
 - **CrazyGames HTML5 Build:** [aegis-pulse-crazygames.zip](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/dist/aegis-pulse-crazygames.zip) (`14` files, includes `crazygames-sdk-v3.js` tag)
+- **Poki HTML5 Build:** [aegis-pulse-poki.zip](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/dist/aegis-pulse-poki.zip) (`14` files, includes `poki-sdk.js` v2 tag — use only if choosing Poki web exclusivity or flat-fee deal)
 - **Offline Windows Build:** [AegisPulse_Standalone.html](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/dist/AegisPulse_Standalone.html) (single-file zero-CORS playable)
 - **Optional Supporter Pack (`$2.99+` PWYW Tier):** [aegis-pulse-commander-pack.zip](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/dist/aegis-pulse-commander-pack.zip) (offline standalone HTML + high-res wallpapers + GDD)
+- **CI/CD & Store Wrappers:** [.github/workflows/pages.yml](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/.github/workflows/pages.yml), [.github/workflows/release.yml](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/.github/workflows/release.yml), [android-capacitor](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/wrappers/android-capacitor/README.md), [desktop-electron](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/wrappers/desktop-electron/README.md)
 - **Store Artwork (`game/assets/`):**
   - Icon (`512x512`): [icon_512.png](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/game/assets/icon_512.png)
   - itch.io Cover (`630x500`): [cover_630x500.png](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/game/assets/cover_630x500.png)

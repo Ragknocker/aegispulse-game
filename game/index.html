@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aegis Pulse: Grid Defense</title>
+  <meta name="description" content="Tactical roguelite tower defense game. Build Pulse, Arc, Cryo, and Rail towers, draft overclock cards every wave, and defend the Quantum Core." />
+  <link rel="icon" type="image/png" href="./assets/icon_512.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="hud-top">
+      <div class="hud-group">
+        <div class="brand-pill">AEGIS PULSE</div>
+        <div class="stat-pill" title="Core Integrity"><span class="stat-label">CORE</span> <strong id="hud-core">20/20</strong></div>
+        <div class="stat-pill" title="Build Credits"><span class="stat-label">CREDITS</span> <strong id="hud-credits">150</strong></div>
+        <div class="stat-pill" title="Current Wave"><span class="stat-label">WAVE</span> <strong id="hud-wave">0/15</strong></div>
+        <div class="stat-pill shard-pill" title="Permanent Core Shards"><span class="stat-label">SHARDS</span> <strong id="hud-shards">0</strong></div>
+        <div id="hud-mutator-pill" class="stat-pill mutator-pill hidden" title="Active Endless Level Mutator"><span class="stat-label">MUTATOR</span> <strong id="hud-mutator">Baseline</strong></div>
+      </div>
+      <div class="hud-group">
+        <button id="btn-wave" class="btn btn-primary" title="Start Next Wave (Space)">Launch Wave 1</button>
+        <button id="btn-boost" class="btn btn-accent" title="Once per run tactical credit drop">+75 Overclock</button>
+        <button id="btn-speed" class="btn btn-ghost" title="Toggle 1x/2x Speed (F)">1x</button>
+        <button id="btn-pause" class="btn btn-ghost" title="Pause (P)">Pause</button>
+        <button id="btn-mute" class="btn btn-ghost" title="Mute Audio (M)">SFX: ON</button>
+        <button id="btn-cashout" class="btn btn-ghost hidden" title="End Endless run & bank Core Shards">End &amp; Bank</button>
+        <button id="btn-lab" class="btn btn-ghost" title="Open Core Lab & Sectors">Menu</button>
+      </div>
+    </header>
+
+    <main id="stage-wrap">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+
+      <!-- Title & Core Lab Overlay -->
+      <div id="overlay-menu" class="overlay">
+        <div class="modal modal-wide">
+          <div class="modal-header">
+            <div>
+              <h1>AEGIS PULSE: GRID DEFENSE</h1>
+              <p class="subtitle">Tactical Roguelite Tower Defense &bull; Build, Draft, Overclock</p>
+            </div>
+            <div class="shard-badge">Core Shards: <strong id="menu-shards">0</strong></div>
+          </div>
+
+          <div class="menu-tabs">
+            <button class="tab-btn active" data-tab="sectors">1. Select Sector</button>
+            <button class="tab-btn" data-tab="lab">2. Core Lab (Meta-Upgrades)</button>
+            <button class="tab-btn" data-tab="guide">3. Field Manual</button>
+          </div>
+
+          <div id="tab-sectors" class="tab-panel active">
+            <div id="sector-list" class="card-grid"></div>
+            <div id="endless-seed-bar" class="seed-bar hidden">
+              <span class="muted-text">Endless Sector Seed:</span>
+              <input id="input-seed" class="seed-input" type="number" min="1" max="999999999" value="20261206" />
+              <button id="btn-reroll-seed" class="btn btn-sm btn-ghost" type="button">Randomize Seed</button>
+            </div>
+          </div>
+
+          <div id="tab-lab" class="tab-panel">
+            <div id="lab-list" class="card-grid"></div>
+          </div>
+
+          <div id="tab-guide" class="tab-panel">
+            <div class="guide-box">
+              <p><strong>Objective:</strong> Defend the Quantum Core for all <strong>15 waves</strong>. Every wave cleared grants a <strong>Roguelite Overclock Draft</strong> (choose 1 of 3 modifiers) and every run awards permanent <strong>Core Shards</strong>.</p>
+              <ul>
+                <li><strong>[1] Pulse Turret (50):</strong> Fast kinetic laser for steady single-target DPS.</li>
+                <li><strong>[2] Arc Pylon (85):</strong> Lightning chains between clustered drones.</li>
+                <li><strong>[3] Cryo Emitter (75):</strong> Slows enemies by 42%+ in radius. Combo with Thermal Shock!</li>
+                <li><strong>[4] Rail Cannon (130):</strong> Long-range piercing beam that ignores heavy armor.</li>
+                <li><strong>Endless Modes:</strong> Beat Wave 15 to unlock <em>Endless Overdrive (Wave 16+)</em>, or deploy <strong>Sector &infin;: Endless Protocol</strong> for infinite procedural maps (5 waves/level, mutators, 100% tower credit refund between levels).</li>
+                <li><strong>Controls:</strong> Click/Tap grid to build or inspect tower &bull; <code>Space</code> Next Wave &bull; <code>F</code> 2x Speed &bull; <code>M</code> Mute.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <div id="menu-stats" class="muted-text">Best Wave: 0 &bull; Victories: 0</div>
+            <div class="footer-actions">
+              <button id="btn-supporter" class="btn btn-ghost">Supporter Info</button>
+              <button id="btn-deploy" class="btn btn-primary btn-lg">Deploy Sector</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Roguelite Draft Overlay -->
+      <div id="overlay-draft" class="overlay hidden">
+        <div class="modal modal-wide">
+          <h2 id="draft-title">WAVE CLEARED &mdash; SELECT OVERCLOCK MODULE</h2>
+          <p id="draft-subtitle" class="subtitle">Choose 1 permanent tactical modifier for the remainder of this run:</p>
+          <div id="draft-next-level" class="next-level-banner hidden"></div>
+          <div id="draft-cards" class="card-grid three-col"></div>
+        </div>
+      </div>
+
+      <!-- Run End Overlay -->
+      <div id="overlay-end" class="overlay hidden">
+        <div class="modal">
+          <h2 id="end-title">SECTOR SECURED</h2>
+          <p id="end-subtitle" class="subtitle"></p>
+          <div id="end-summary" class="summary-grid"></div>
+          <div class="modal-footer">
+            <button id="btn-end-menu" class="btn btn-ghost">Core Lab & Sectors</button>
+            <button id="btn-endless" class="btn btn-accent hidden">Continue Endless (Wave 16+)</button>
+            <button id="btn-end-retry" class="btn btn-primary">Play Again</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Supporter Info Modal (hidden on strict ad portals) -->
+      <div id="overlay-supporter" class="overlay hidden">
+        <div class="modal">
+          <h2>SUPPORT AEGIS PULSE (₹0 FREE-TO-PLAY)</h2>
+          <p class="subtitle">100% of gameplay, sectors, and upgrades are earnable for free with zero paywalls.</p>
+          <div class="guide-box">
+            <p>If you enjoy <strong>Aegis Pulse: Grid Defense</strong>, you can support future sectors &amp; Steam/Android ports via optional itch.io tips or supporter packs.</p>
+            <p class="muted-text">Zero fabricated perks, zero pay-to-win walls. Thank you for playing!</p>
+          </div>
+          <div class="modal-footer">
+            <button id="btn-supporter-close" class="btn btn-primary">Back to Command</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer id="hud-bottom">
+      <div id="tower-bar" class="tower-bar"></div>
+      <div id="inspector-bar" class="inspector-bar">
+        <span id="inspector-text" class="muted-text">Select a tower [1-4] and click an open grid tile to deploy.</span>
+        <div id="inspector-actions" class="inspector-actions hidden">
+          <button id="btn-upgrade" class="btn btn-primary btn-sm">Upgrade</button>
+          <button id="btn-sell" class="btn btn-danger btn-sm">Sell</button>
+          <button id="btn-deselect" class="btn btn-ghost btn-sm">Close</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

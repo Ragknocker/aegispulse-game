@@ -1,0 +1,15 @@
+# Python / local runtime artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Local SQLite telemetry & environment files
+data/*.db
+data/*.db-*
+.env
+
+# OS / Editor
+.DS_Store
+Thumbs.db

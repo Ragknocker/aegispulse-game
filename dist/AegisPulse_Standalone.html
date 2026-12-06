@@ -1,0 +1,3133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aegis Pulse: Grid Defense</title>
+  <meta name="description" content="Tactical roguelite tower defense game. Build Pulse, Arc, Cryo, and Rail towers, draft overclock cards every wave, and defend the Quantum Core." />
+  
+  <style>
+:root {
+  --bg: #070b14;
+  --panel: #0f172a;
+  --panel-alt: #16223b;
+  --border: #233554;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --cyan: #38bdf8;
+  --teal: #22d3ee;
+  --purple: #a855f7;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --emerald: #10b981;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 10%, #101b33 0%, var(--bg) 70%);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 8px 12px;
+  gap: 8px;
+}
+
+#hud-top, #hud-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.brand-pill {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-size: 13px;
+  color: var(--cyan);
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.stat-pill {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.shard-pill strong {
+  color: var(--purple);
+}
+
+.btn {
+  border: 1px solid var(--border);
+  background: var(--panel-alt);
+  color: var(--text);
+  border-radius: 7px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--cyan);
+  transform: translateY(-1px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  border-color: #38bdf8;
+  color: #fff;
+}
+
+.btn-accent {
+  background: linear-gradient(135deg, #b45309, #d97706);
+  border-color: var(--amber);
+  color: #fff;
+}
+
+.btn-danger {
+  background: rgba(244, 63, 94, 0.18);
+  border-color: var(--rose);
+  color: #fecdd3;
+}
+
+.btn-ghost {
+  background: transparent;
+}
+
+.btn-sm {
+  padding: 4px 9px;
+  font-size: 11px;
+}
+
+.btn-lg {
+  padding: 9px 18px;
+  font-size: 14px;
+}
+
+#stage-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #050911;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#game-canvas {
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 16 / 9;
+  display: block;
+  cursor: crosshair;
+}
+
+.tower-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tower-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 10px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.tower-btn.active {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 1px var(--cyan) inset;
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.tower-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.inspector-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.inspector-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 9, 17, 0.86);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 20;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  width: 100%;
+  max-width: 560px;
+  max-height: 92%;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.modal-wide {
+  max-width: 820px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  color: #f8fafc;
+}
+
+h2 {
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.shard-badge {
+  background: rgba(168, 85, 247, 0.14);
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  color: #e9d5ff;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.menu-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.tab-btn {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  color: #fff;
+  border-color: var(--cyan);
+  background: rgba(56, 189, 248, 0.16);
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.card-grid.three-col {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 720px) {
+  .card-grid.three-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.choice-card {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+
+.choice-card:hover {
+  border-color: var(--cyan);
+  transform: translateY(-2px);
+}
+
+.choice-card.selected {
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 1px var(--emerald) inset;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--cyan);
+  align-self: flex-start;
+}
+
+.badge.rare {
+  background: rgba(168, 85, 247, 0.2);
+  color: #e9d5ff;
+}
+
+.badge.uncommon {
+  background: rgba(16, 185, 129, 0.2);
+  color: #a7f3d0;
+}
+
+.guide-box {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.guide-box ul {
+  margin-top: 8px;
+  padding-left: 18px;
+}
+
+.guide-box li {
+  margin-bottom: 4px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.summary-cell {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.footer-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.muted-text {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+code {
+  background: #0b1120;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  font-size: 11px;
+}
+
+.mutator-pill {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.mutator-pill strong {
+  color: #fcd34d;
+}
+
+.badge.endless {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(245, 158, 11, 0.28));
+  color: #fde68a;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.seed-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  flex-wrap: wrap;
+}
+
+.seed-input {
+  background: #070b14;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  width: 120px;
+}
+
+.next-level-banner {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(168, 85, 247, 0.12));
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+</style>
+</head>
+<body>
+  <div id="app">
+    <header id="hud-top">
+      <div class="hud-group">
+        <div class="brand-pill">AEGIS PULSE</div>
+        <div class="stat-pill" title="Core Integrity"><span class="stat-label">CORE</span> <strong id="hud-core">20/20</strong></div>
+        <div class="stat-pill" title="Build Credits"><span class="stat-label">CREDITS</span> <strong id="hud-credits">150</strong></div>
+        <div class="stat-pill" title="Current Wave"><span class="stat-label">WAVE</span> <strong id="hud-wave">0/15</strong></div>
+        <div class="stat-pill shard-pill" title="Permanent Core Shards"><span class="stat-label">SHARDS</span> <strong id="hud-shards">0</strong></div>
+        <div id="hud-mutator-pill" class="stat-pill mutator-pill hidden" title="Active Endless Level Mutator"><span class="stat-label">MUTATOR</span> <strong id="hud-mutator">Baseline</strong></div>
+      </div>
+      <div class="hud-group">
+        <button id="btn-wave" class="btn btn-primary" title="Start Next Wave (Space)">Launch Wave 1</button>
+        <button id="btn-boost" class="btn btn-accent" title="Once per run tactical credit drop">+75 Overclock</button>
+        <button id="btn-speed" class="btn btn-ghost" title="Toggle 1x/2x Speed (F)">1x</button>
+        <button id="btn-pause" class="btn btn-ghost" title="Pause (P)">Pause</button>
+        <button id="btn-mute" class="btn btn-ghost" title="Mute Audio (M)">SFX: ON</button>
+        <button id="btn-cashout" class="btn btn-ghost hidden" title="End Endless run & bank Core Shards">End &amp; Bank</button>
+        <button id="btn-lab" class="btn btn-ghost" title="Open Core Lab & Sectors">Menu</button>
+      </div>
+    </header>
+
+    <main id="stage-wrap">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+
+      <!-- Title & Core Lab Overlay -->
+      <div id="overlay-menu" class="overlay">
+        <div class="modal modal-wide">
+          <div class="modal-header">
+            <div>
+              <h1>AEGIS PULSE: GRID DEFENSE</h1>
+              <p class="subtitle">Tactical Roguelite Tower Defense &bull; Build, Draft, Overclock</p>
+            </div>
+            <div class="shard-badge">Core Shards: <strong id="menu-shards">0</strong></div>
+          </div>
+
+          <div class="menu-tabs">
+            <button class="tab-btn active" data-tab="sectors">1. Select Sector</button>
+            <button class="tab-btn" data-tab="lab">2. Core Lab (Meta-Upgrades)</button>
+            <button class="tab-btn" data-tab="guide">3. Field Manual</button>
+          </div>
+
+          <div id="tab-sectors" class="tab-panel active">
+            <div id="sector-list" class="card-grid"></div>
+            <div id="endless-seed-bar" class="seed-bar hidden">
+              <span class="muted-text">Endless Sector Seed:</span>
+              <input id="input-seed" class="seed-input" type="number" min="1" max="999999999" value="20261206" />
+              <button id="btn-reroll-seed" class="btn btn-sm btn-ghost" type="button">Randomize Seed</button>
+            </div>
+          </div>
+
+          <div id="tab-lab" class="tab-panel">
+            <div id="lab-list" class="card-grid"></div>
+          </div>
+
+          <div id="tab-guide" class="tab-panel">
+            <div class="guide-box">
+              <p><strong>Objective:</strong> Defend the Quantum Core for all <strong>15 waves</strong>. Every wave cleared grants a <strong>Roguelite Overclock Draft</strong> (choose 1 of 3 modifiers) and every run awards permanent <strong>Core Shards</strong>.</p>
+              <ul>
+                <li><strong>[1] Pulse Turret (50):</strong> Fast kinetic laser for steady single-target DPS.</li>
+                <li><strong>[2] Arc Pylon (85):</strong> Lightning chains between clustered drones.</li>
+                <li><strong>[3] Cryo Emitter (75):</strong> Slows enemies by 42%+ in radius. Combo with Thermal Shock!</li>
+                <li><strong>[4] Rail Cannon (130):</strong> Long-range piercing beam that ignores heavy armor.</li>
+                <li><strong>Endless Modes:</strong> Beat Wave 15 to unlock <em>Endless Overdrive (Wave 16+)</em>, or deploy <strong>Sector &infin;: Endless Protocol</strong> for infinite procedural maps (5 waves/level, mutators, 100% tower credit refund between levels).</li>
+                <li><strong>Controls:</strong> Click/Tap grid to build or inspect tower &bull; <code>Space</code> Next Wave &bull; <code>F</code> 2x Speed &bull; <code>M</code> Mute.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <div id="menu-stats" class="muted-text">Best Wave: 0 &bull; Victories: 0</div>
+            <div class="footer-actions">
+              <button id="btn-supporter" class="btn btn-ghost">Supporter Info</button>
+              <button id="btn-deploy" class="btn btn-primary btn-lg">Deploy Sector</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Roguelite Draft Overlay -->
+      <div id="overlay-draft" class="overlay hidden">
+        <div class="modal modal-wide">
+          <h2 id="draft-title">WAVE CLEARED &mdash; SELECT OVERCLOCK MODULE</h2>
+          <p id="draft-subtitle" class="subtitle">Choose 1 permanent tactical modifier for the remainder of this run:</p>
+          <div id="draft-next-level" class="next-level-banner hidden"></div>
+          <div id="draft-cards" class="card-grid three-col"></div>
+        </div>
+      </div>
+
+      <!-- Run End Overlay -->
+      <div id="overlay-end" class="overlay hidden">
+        <div class="modal">
+          <h2 id="end-title">SECTOR SECURED</h2>
+          <p id="end-subtitle" class="subtitle"></p>
+          <div id="end-summary" class="summary-grid"></div>
+          <div class="modal-footer">
+            <button id="btn-end-menu" class="btn btn-ghost">Core Lab & Sectors</button>
+            <button id="btn-endless" class="btn btn-accent hidden">Continue Endless (Wave 16+)</button>
+            <button id="btn-end-retry" class="btn btn-primary">Play Again</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Supporter Info Modal (hidden on strict ad portals) -->
+      <div id="overlay-supporter" class="overlay hidden">
+        <div class="modal">
+          <h2>SUPPORT AEGIS PULSE (₹0 FREE-TO-PLAY)</h2>
+          <p class="subtitle">100% of gameplay, sectors, and upgrades are earnable for free with zero paywalls.</p>
+          <div class="guide-box">
+            <p>If you enjoy <strong>Aegis Pulse: Grid Defense</strong>, you can support future sectors &amp; Steam/Android ports via optional itch.io tips or supporter packs.</p>
+            <p class="muted-text">Zero fabricated perks, zero pay-to-win walls. Thank you for playing!</p>
+          </div>
+          <div class="modal-footer">
+            <button id="btn-supporter-close" class="btn btn-primary">Back to Command</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer id="hud-bottom">
+      <div id="tower-bar" class="tower-bar"></div>
+      <div id="inspector-bar" class="inspector-bar">
+        <span id="inspector-text" class="muted-text">Select a tower [1-4] and click an open grid tile to deploy.</span>
+        <div id="inspector-actions" class="inspector-actions hidden">
+          <button id="btn-upgrade" class="btn btn-primary btn-sm">Upgrade</button>
+          <button id="btn-sell" class="btn btn-danger btn-sm">Sell</button>
+          <button id="btn-deselect" class="btn btn-ghost btn-sm">Close</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+(function(){
+"use strict";
+// --- catalog.js ---
+/**
+ * Balanced game data tables for Aegis Pulse: Grid Defense.
+ * Pure ES module with zero external dependencies.
+ */
+const GAME_VERSION = "1.1.0";
+const ENDLESS_SECTOR_INFO = {
+  id: "endless_protocol",
+  name: "Sector ∞: Endless Protocol",
+  difficulty: "Endless",
+  description: "Infinite procedural sectors (5 waves/level), rotating tactical mutators, and escalating Overlord bosses.",
+  unlockCost: 0,
+};
+const GRID_COLS = 16;
+const GRID_ROWS = 9;
+const TILE_SIZE = 60; // Logical 960x540 playfield (scales cleanly to 1280x720 / 1920x1080)
+const CANVAS_WIDTH = GRID_COLS * TILE_SIZE; // 960
+const CANVAS_HEIGHT = GRID_ROWS * TILE_SIZE; // 540
+const MAPS = [
+  {
+    id: "sector_01",
+    name: "Sector 01: Relay Corridor",
+    difficulty: "Standard",
+    description: "Long winding relay corridor ideal for learning kill-box placement.",
+    unlockCost: 0,
+    waypoints: [
+      [0, 2], [4, 2], [4, 6], [9, 6], [9, 1], [13, 1], [13, 7], [15, 7],
+    ],
+  },
+  {
+    id: "sector_02",
+    name: "Sector 02: Twin Switchback",
+    difficulty: "Tactical",
+    description: "Tight central switchbacks reward Arc Pylons and piercing Rail lines.",
+    unlockCost: 40,
+    waypoints: [
+      [0, 1], [12, 1], [12, 4], [3, 4], [3, 7], [15, 7],
+    ],
+  },
+  {
+    id: "sector_03",
+    name: "Sector 03: Spiral Crucible",
+    difficulty: "Expert",
+    description: "Inward spiral funneling enemies toward the exposed central Core.",
+    unlockCost: 90,
+    waypoints: [
+      [0, 0], [14, 0], [14, 8], [1, 8], [1, 2], [11, 2], [11, 6], [5, 6], [5, 4], [8, 4],
+    ],
+  },
+];
+const TOWERS = {
+  pulse: {
+    id: "pulse",
+    hotkey: "1",
+    name: "Pulse Turret",
+    role: "Rapid Kinetic",
+    cost: 50,
+    range: 145,
+    fireRate: 2.3, // shots per second
+    damage: 18,
+    projectileSpeed: 540,
+    color: "#38bdf8",
+    accent: "#bae6fd",
+    description: "Reliable rapid-fire turret. High single-target DPS.",
+  },
+  arc: {
+    id: "arc",
+    hotkey: "2",
+    name: "Arc Pylon",
+    role: "Chain AoE",
+    cost: 85,
+    range: 135,
+    fireRate: 1.05,
+    damage: 24,
+    chainCount: 3,
+    chainRange: 110,
+    color: "#a855f7",
+    accent: "#e9d5ff",
+    description: "Discharges lightning chaining across up to 3 nearby targets.",
+  },
+  cryo: {
+    id: "cryo",
+    hotkey: "3",
+    name: "Cryo Emitter",
+    role: "Crowd Control",
+    cost: 75,
+    range: 125,
+    fireRate: 1.25,
+    damage: 10,
+    slowFactor: 0.42, // 42% speed reduction
+    slowDuration: 2.2,
+    color: "#22d3ee",
+    accent: "#cffafe",
+    description: "Emits frost rings slowing all enemies in radius for 2.2s.",
+  },
+  rail: {
+    id: "rail",
+    hotkey: "4",
+    name: "Rail Cannon",
+    role: "Armor Pierce",
+    cost: 130,
+    range: 245,
+    fireRate: 0.55,
+    damage: 88,
+    pierceCount: 4,
+    color: "#f59e0b",
+    accent: "#fef3c7",
+    description: "Long-range hyper-velocity beam piercing 4 enemies and ignoring armor.",
+  },
+};
+const ENEMIES = {
+  drone: {
+    id: "drone",
+    name: "Scout Drone",
+    hp: 42,
+    speed: 78,
+    armor: 0,
+    reward: 8,
+    coreDamage: 1,
+    radius: 10,
+    color: "#f43f5e",
+  },
+  sprinter: {
+    id: "sprinter",
+    name: "Phase Sprinter",
+    hp: 30,
+    speed: 128,
+    armor: 0,
+    reward: 9,
+    coreDamage: 1,
+    radius: 8,
+    color: "#fb923c",
+  },
+  bruiser: {
+    id: "bruiser",
+    name: "Iron Bruiser",
+    hp: 135,
+    speed: 48,
+    armor: 6,
+    reward: 16,
+    coreDamage: 2,
+    radius: 14,
+    color: "#94a3b8",
+  },
+  splitter: {
+    id: "splitter",
+    name: "Swarm Carrier",
+    hp: 95,
+    speed: 60,
+    armor: 2,
+    reward: 14,
+    coreDamage: 2,
+    radius: 13,
+    spawnsOnDeath: { type: "drone", count: 2 },
+    color: "#c084fc",
+  },
+  vanguard: {
+    id: "vanguard",
+    name: "Shield Vanguard",
+    hp: 165,
+    speed: 74,
+    armor: 5,
+    reward: 20,
+    coreDamage: 2,
+    radius: 13,
+    isElite: true,
+    color: "#2dd4bf",
+  },
+  overlord: {
+    id: "overlord",
+    name: "Grid Overlord",
+    hp: 620,
+    speed: 36,
+    armor: 10,
+    reward: 65,
+    coreDamage: 5,
+    radius: 19,
+    isBoss: true,
+    color: "#ef4444",
+  },
+};
+const ROGUELITE_CARDS = [
+  {
+    id: "overclock_rate",
+    name: "Capacitor Overdrive",
+    rarity: "Common",
+    description: "All towers fire 16% faster for this run.",
+    effect: { fireRateMult: 1.16 },
+  },
+  {
+    id: "tungsten_cores",
+    name: "Tungsten Munitions",
+    rarity: "Common",
+    description: "All tower damage increased by +18%.",
+    effect: { damageMult: 1.18 },
+  },
+  {
+    id: "sensor_array",
+    name: "Long-Range Telemetry",
+    rarity: "Common",
+    description: "All tower targeting range increased by +15%.",
+    effect: { rangeMult: 1.15 },
+  },
+  {
+    id: "salvage_protocol",
+    name: "Salvage Protocol",
+    rarity: "Uncommon",
+    description: "Earn +25% bonus Credits from enemy eliminations.",
+    effect: { creditMult: 1.25 },
+  },
+  {
+    id: "arc_fork",
+    name: "Tesla Forking",
+    rarity: "Rare",
+    description: "Arc Pylons jump to +2 additional targets.",
+    effect: { extraArcChains: 2 },
+  },
+  {
+    id: "cryo_brittle",
+    name: "Thermal Shock",
+    rarity: "Rare",
+    description: "Slowed enemies take +30% damage from all sources.",
+    effect: { slowedBonusDamage: 0.30 },
+  },
+  {
+    id: "rail_overload",
+    name: "Hyper-Rail Capacitor",
+    rarity: "Rare",
+    description: "Rail Cannons deal +40% damage to Bosses & Bruisers.",
+    effect: { heavyBonusDamage: 0.40 },
+  },
+  {
+    id: "core_repair",
+    name: "Nanite Core Patch",
+    rarity: "Uncommon",
+    description: "Restore +5 Core Integrity and gain +45 Credits immediately.",
+    effect: { healCore: 5, instantCredits: 45 },
+  },
+  {
+    id: "discount_grid",
+    name: "Supply Chain Optimization",
+    rarity: "Uncommon",
+    description: "Tower build & upgrade costs reduced by 12%.",
+    effect: { costDiscount: 0.12 },
+  },
+  {
+    id: "shard_extractor",
+    name: "Quantum Shard Extractor",
+    rarity: "Rare",
+    description: "Earn +35% bonus Core Shards at the end of this run.",
+    effect: { shardMult: 1.35 },
+  },
+];
+const META_UPGRADES = [
+  {
+    id: "start_credits",
+    name: "Seed Capital",
+    maxLevel: 5,
+    baseCost: 15,
+    costStep: 12,
+    description: "+25 Starting Credits per level.",
+  },
+  {
+    id: "core_integrity",
+    name: "Reinforced Core",
+    maxLevel: 5,
+    baseCost: 18,
+    costStep: 14,
+    description: "+3 Max Core Integrity per level.",
+  },
+  {
+    id: "global_damage",
+    name: "Weapon Calibration",
+    maxLevel: 5,
+    baseCost: 22,
+    costStep: 18,
+    description: "+8% Base Tower Damage per level.",
+  },
+  {
+    id: "global_rate",
+    name: "Cooling Manifolds",
+    maxLevel: 5,
+    baseCost: 22,
+    costStep: 18,
+    description: "+6% Base Fire Rate per level.",
+  },
+  {
+    id: "shard_yield",
+    name: "Shard Harvester",
+    maxLevel: 5,
+    baseCost: 25,
+    costStep: 20,
+    description: "+15% Core Shards earned per level.",
+  },
+  {
+    id: "early_bonus",
+    name: "Tactical Tempo",
+    maxLevel: 4,
+    baseCost: 16,
+    costStep: 14,
+    description: "+10 Bonus Credits when calling waves early.",
+  },
+];
+
+// --- level_gen.js ---
+/**
+ * Deterministic procedural Endless Level generator for Aegis Pulse: Grid Defense.
+ * Generates clean, non-overlapping 16x9 tactical paths, visual themes, and mutators.
+ */
+const ENDLESS_THEMES = [
+  { id: "relay", name: "Relay Grid", pathGlow: "rgba(56, 189, 248, 0.42)", coreColor: "#38bdf8", tileBg: "rgba(30, 41, 59, 0.85)" },
+  { id: "cryo", name: "Cryo Conduit", pathGlow: "rgba(34, 211, 238, 0.45)", coreColor: "#22d3ee", tileBg: "rgba(22, 46, 61, 0.85)" },
+  { id: "foundry", name: "Plasma Foundry", pathGlow: "rgba(245, 158, 11, 0.42)", coreColor: "#f59e0b", tileBg: "rgba(48, 34, 22, 0.85)" },
+  { id: "void", name: "Void Nexus", pathGlow: "rgba(168, 85, 247, 0.45)", coreColor: "#a855f7", tileBg: "rgba(38, 25, 58, 0.85)" },
+  { id: "breach", name: "Crimson Breach", pathGlow: "rgba(244, 63, 94, 0.45)", coreColor: "#f43f5e", tileBg: "rgba(52, 22, 34, 0.85)" },
+];
+const ENDLESS_MUTATORS = [
+  {
+    id: "baseline",
+    name: "Baseline Protocol",
+    badge: "Standard",
+    description: "Clean tactical grid. Standard enemy speed, armor, and economy.",
+    enemyHpMult: 1,
+    enemySpeedMult: 1,
+    extraArmor: 0,
+    extraArcChains: 0,
+    fireRateMult: 1,
+    damageMult: 1,
+    creditMult: 1,
+    bonusStartCredits: 0,
+  },
+  {
+    id: "reinforced",
+    name: "Reinforced Plating",
+    badge: "Armored",
+    description: "Hostiles gain +15% HP & +2 Armor. Eliminations yield +15% Credits.",
+    enemyHpMult: 1.15,
+    enemySpeedMult: 1,
+    extraArmor: 2,
+    extraArcChains: 0,
+    fireRateMult: 1,
+    damageMult: 1,
+    creditMult: 1.15,
+    bonusStartCredits: 0,
+  },
+  {
+    id: "hyper_thrust",
+    name: "Hyper-Thrusters",
+    badge: "Velocity",
+    description: "Hostiles move 14% faster. All towers gain +12% Fire Rate.",
+    enemyHpMult: 1,
+    enemySpeedMult: 1.14,
+    extraArmor: 0,
+    extraArcChains: 0,
+    fireRateMult: 1.12,
+    damageMult: 1,
+    creditMult: 1,
+    bonusStartCredits: 0,
+  },
+  {
+    id: "swarm_hive",
+    name: "Swarm Hive",
+    badge: "Swarm",
+    description: "Dense hostile waves (+25% count). Arc Pylons gain +1 Chain target.",
+    enemyHpMult: 0.94,
+    enemySpeedMult: 1.04,
+    extraArmor: 0,
+    extraArcChains: 1,
+    fireRateMult: 1,
+    damageMult: 1,
+    creditMult: 1,
+    waveCountMult: 1.25,
+    bonusStartCredits: 0,
+  },
+  {
+    id: "overclock_surge",
+    name: "Overclock Surge",
+    badge: "Surge",
+    description: "+60 Bonus Credits & +15% Tower Damage. Hostiles gain +18% HP.",
+    enemyHpMult: 1.18,
+    enemySpeedMult: 1.05,
+    extraArmor: 1,
+    extraArcChains: 0,
+    fireRateMult: 1,
+    damageMult: 1.15,
+    creditMult: 1,
+    bonusStartCredits: 60,
+  },
+];
+
+/** Fast deterministic 32-bit PRNG (Mulberry32). */
+function createSeededRng(seed) {
+  let a = (seed >>> 0) || 1;
+  return function next() {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function countPathTiles(waypoints) {
+  let total = 1;
+  for (let i = 0; i < waypoints.length - 1; i++) {
+    total += Math.abs(waypoints[i + 1][0] - waypoints[i][0]) + Math.abs(waypoints[i + 1][1] - waypoints[i][1]);
+  }
+  return total;
+}
+
+/**
+ * Generate a clean, monotonic-X serpentine tactical path across the 16x9 grid.
+ * Columns advance strictly left-to-right with >= 2-column gaps between vertical bends,
+ * guaranteeing zero self-intersection, >= 22 path tiles, and plenty of adjacent tower slots.
+ */
+function generateWaypoints(rng) {
+  const startY = 1 + Math.floor(rng() * (GRID_ROWS - 2)); // 1..7
+  const waypoints = [[0, startY]];
+
+  // Choose 3 or 4 vertical bend columns well-spaced across x = 2..13
+  const candidates = [];
+  let cx = 2 + Math.floor(rng() * 2); // 2 or 3
+  while (cx <= GRID_COLS - 3) {
+    candidates.push(cx);
+    cx += 2 + Math.floor(rng() * 2); // step by 2 or 3 columns -> guarantees clear buildable islands
+  }
+  if (candidates.length < 2) {
+    candidates.length = 0;
+    candidates.push(4, 9, 13);
+  }
+
+  let curY = startY;
+  for (const col of candidates) {
+    waypoints.push([col, curY]);
+    // Pick a new Y at least 2 rows away from curY inside 1..7
+    const options = [];
+    for (let y = 1; y <= GRID_ROWS - 2; y++) {
+      if (Math.abs(y - curY) >= 2) options.push(y);
+    }
+    const nextY = options[Math.floor(rng() * options.length)];
+    waypoints.push([col, nextY]);
+    curY = nextY;
+  }
+
+  waypoints.push([GRID_COLS - 1, curY]);
+
+  // Fallback if path is unusually short
+  if (countPathTiles(waypoints) < 22) {
+    return [[0, 2], [3, 2], [3, 7], [8, 7], [8, 1], [12, 1], [12, 6], [15, 6]];
+  }
+  return waypoints;
+}
+function generateEndlessLevel(seed, levelNumber) {
+  const level = Math.max(1, Math.floor(levelNumber));
+  const mixedSeed = ((seed >>> 0) ^ Math.imul(level, 0x9e3779b1)) >>> 0;
+  const rng = createSeededRng(mixedSeed);
+
+  const waypoints = generateWaypoints(rng);
+  const theme = ENDLESS_THEMES[(level - 1) % ENDLESS_THEMES.length];
+  const mutator =
+    level === 1
+      ? ENDLESS_MUTATORS[0]
+      : ENDLESS_MUTATORS[1 + ((level - 2 + Math.floor(rng() * 2)) % (ENDLESS_MUTATORS.length - 1))];
+
+  return {
+    id: `endless_lvl_${level}`,
+    level,
+    name: `Endless Lv.${level}: ${theme.name}`,
+    difficulty: `Tier ${level}`,
+    description: `${mutator.name} — ${mutator.description}`,
+    unlockCost: 0,
+    waypoints,
+    theme,
+    mutator,
+  };
+}
+
+// --- storage.js ---
+/**
+ * Safe persistence wrapper compliant with Incognito mode, Poki, and CrazyGames QA rules.
+ * Falls back cleanly to in-memory state if localStorage is blocked.
+ */
+
+const STORAGE_KEY = "aegis_pulse_save_v1";
+function defaultMetaState() {
+  return {
+    coreShards: 0,
+    totalRuns: 0,
+    bestWave: 0,
+    bestEndlessLevel: 0,
+    bestEndlessWave: 0,
+    victories: 0,
+    unlockedMaps: ["sector_01"],
+    upgrades: {
+      start_credits: 0,
+      core_integrity: 0,
+      global_damage: 0,
+      global_rate: 0,
+      shard_yield: 0,
+      early_bonus: 0,
+    },
+    muted: false,
+    supporterUnlocked: false,
+  };
+}
+class SafeStorage {
+  constructor(backend = null) {
+    this._memoryFallback = null;
+    this._backend = backend ?? this._detectLocalStorage();
+  }
+
+  _detectLocalStorage() {
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        const probe = "__aegis_probe__";
+        window.localStorage.setItem(probe, "1");
+        window.localStorage.removeItem(probe);
+        return window.localStorage;
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  loadMeta() {
+    const base = defaultMetaState();
+    try {
+      const raw = this._backend ? this._backend.getItem(STORAGE_KEY) : this._memoryFallback;
+      if (!raw) return base;
+      const parsed = JSON.parse(raw);
+      return {
+        ...base,
+        ...parsed,
+        unlockedMaps: Array.isArray(parsed.unlockedMaps) && parsed.unlockedMaps.length
+          ? parsed.unlockedMaps
+          : base.unlockedMaps,
+        upgrades: {
+          ...base.upgrades,
+          ...(parsed.upgrades || {}),
+        },
+      };
+    } catch {
+      return base;
+    }
+  }
+
+  saveMeta(meta) {
+    try {
+      const payload = JSON.stringify(meta);
+      if (this._backend) {
+        this._backend.setItem(STORAGE_KEY, payload);
+      } else {
+        this._memoryFallback = payload;
+      }
+      return true;
+    } catch {
+      this._memoryFallback = JSON.stringify(meta);
+      return false;
+    }
+  }
+}
+
+// --- simulation.js ---
+/**
+ * Deterministic core simulation for Aegis Pulse: Grid Defense.
+ * Separated from DOM/Canvas so all game rules can be unit-tested in Node.js at 1000x real-time.
+ */
+const TOTAL_WAVES = 15;
+const ENDLESS_WAVES_PER_LEVEL = 5;
+function buildPathTiles(waypoints) {
+  const pathSet = new Set();
+  const orderedTiles = [];
+  for (let i = 0; i < waypoints.length - 1; i++) {
+    const [x1, y1] = waypoints[i];
+    const [x2, y2] = waypoints[i + 1];
+    const dx = Math.sign(x2 - x1);
+    const dy = Math.sign(y2 - y1);
+    let cx = x1;
+    let cy = y1;
+    while (true) {
+      const key = `${cx},${cy}`;
+      if (!pathSet.has(key)) {
+        pathSet.add(key);
+        orderedTiles.push([cx, cy]);
+      }
+      if (cx === x2 && cy === y2) break;
+      cx += dx;
+      cy += dy;
+    }
+  }
+  return { pathSet, orderedTiles };
+}
+function waypointsToPixels(waypoints) {
+  return waypoints.map(([gx, gy]) => ({
+    x: gx * TILE_SIZE + TILE_SIZE / 2,
+    y: gy * TILE_SIZE + TILE_SIZE / 2,
+  }));
+}
+function buildWaveQueue(waveNumber, options = {}) {
+  const effectiveWave = Math.max(1, options.effectiveWave ?? waveNumber);
+  const mutator = options.mutator ?? null;
+  const queue = [];
+
+  const baseScale =
+    effectiveWave <= 15
+      ? 1 + (effectiveWave - 1) * 0.22
+      : 4.08 * Math.pow(1.13, effectiveWave - 15);
+  const scale = baseScale * (mutator?.enemyHpMult || 1);
+  const speedScale =
+    (1 + Math.min(0.45, Math.max(0, effectiveWave - 15) * 0.015)) *
+    (mutator?.enemySpeedMult || 1);
+  const extraArmor =
+    Math.floor(Math.max(0, effectiveWave - 12) / 4) + (mutator?.extraArmor || 0);
+
+  const rawCount = 6 + Math.min(28, effectiveWave * 2);
+  const countBase = Math.max(6, Math.round(rawCount * (mutator?.waveCountMult || 1)));
+  const spawnDelay = Math.max(0.18, 0.85 - effectiveWave * 0.025);
+
+  for (let i = 0; i < countBase; i++) {
+    let type = "drone";
+    if (effectiveWave >= 2 && i % 4 === 2) type = "sprinter";
+    if (effectiveWave >= 3 && i % 5 === 4) type = "bruiser";
+    if (effectiveWave >= 5 && i % 7 === 6) type = "splitter";
+    if (effectiveWave >= 8 && i % 9 === 8) type = "vanguard";
+    queue.push({
+      type,
+      hpScale: scale,
+      speedScale,
+      extraArmor,
+      delay: i === 0 ? 0.2 : spawnDelay,
+    });
+  }
+
+  if (effectiveWave % 5 === 0) {
+    const bossCount = effectiveWave >= 40 ? 3 : effectiveWave >= 25 ? 2 : 1;
+    for (let b = 0; b < bossCount; b++) {
+      queue.push({
+        type: "overlord",
+        hpScale: scale * (1 + (effectiveWave / 5 - 1) * 0.45),
+        speedScale,
+        extraArmor,
+        delay: b === 0 ? 1.2 : 1.8,
+      });
+    }
+  }
+  return queue;
+}
+function metaUpgradeCost(upgradeId, currentLevel) {
+  const def = META_UPGRADES.find((u) => u.id === upgradeId);
+  if (!def || currentLevel >= def.maxLevel) return null;
+  return def.baseCost + currentLevel * def.costStep;
+}
+class GameSimulation {
+  constructor({ mapId = "sector_01", mode = null, endlessSeed = 20261206, meta = null, rng = Math.random } = {}) {
+    this.rng = rng;
+    this.mode = mode === "endless_levels" || mapId === "endless_protocol" ? "endless_levels" : "campaign";
+    this.endlessSeed = (endlessSeed >>> 0) || 20261206;
+    this.endlessLevel = this.mode === "endless_levels" ? 1 : 0;
+    this.endlessOverdrive = false;
+    this.pendingNextLevel = null;
+
+    if (this.mode === "endless_levels") {
+      this.map = generateEndlessLevel(this.endlessSeed, 1);
+      this.activeMutator = this.map.mutator;
+      this.mapTheme = this.map.theme;
+    } else {
+      this.map = MAPS.find((m) => m.id === mapId) || MAPS[0];
+      this.activeMutator = null;
+      this.mapTheme = null;
+    }
+
+    const { pathSet, orderedTiles } = buildPathTiles(this.map.waypoints);
+    this.pathSet = pathSet;
+    this.orderedTiles = orderedTiles;
+    this.pixelPath = waypointsToPixels(this.map.waypoints);
+
+    this.meta = meta || {
+      coreShards: 0,
+      upgrades: {
+        start_credits: 0,
+        core_integrity: 0,
+        global_damage: 0,
+        global_rate: 0,
+        shard_yield: 0,
+        early_bonus: 0,
+      },
+    };
+
+    const up = this.meta.upgrades || {};
+    this.maxCoreHp = 20 + (up.core_integrity || 0) * 3;
+    this.coreHp = this.maxCoreHp;
+    this.credits = 150 + (up.start_credits || 0) * 25 + (this.activeMutator?.bonusStartCredits || 0);
+
+    this.wave = 0;
+    this.globalWave = 0;
+    this.totalWaves = this.mode === "endless_levels" ? ENDLESS_WAVES_PER_LEVEL : TOTAL_WAVES;
+    this.phase = "prep"; // prep | combat | draft | level_transition | victory | defeat
+    this.speedMultiplier = 1;
+    this.paused = false;
+
+    this.towers = [];
+    this.enemies = [];
+    this.projectiles = [];
+    this.beams = [];
+    this.particles = [];
+    this.floatingTexts = [];
+
+    this.spawnQueue = [];
+    this.spawnTimer = 0;
+    this.nextId = 1;
+
+    this.modifiers = {
+      fireRateMult: 1 + (up.global_rate || 0) * 0.06,
+      damageMult: 1 + (up.global_damage || 0) * 0.08,
+      rangeMult: 1,
+      creditMult: 1,
+      extraArcChains: 0,
+      slowedBonusDamage: 0,
+      heavyBonusDamage: 0,
+      costDiscount: 0,
+      shardMult: 1 + (up.shard_yield || 0) * 0.15,
+    };
+
+    this.pickedCards = [];
+    this.draftChoices = [];
+    this.rewardedBoostUsed = false;
+
+    this.stats = {
+      kills: 0,
+      damageDealt: 0,
+      creditsEarned: 0,
+      towersBuilt: 0,
+      elapsedSec: 0,
+      shardsEarned: 0,
+      endlessLevelsCleared: 0,
+      towerKills: { pulse: 0, arc: 0, cryo: 0, rail: 0 },
+    };
+
+    this.events = []; // Transient frame events for audio/analytics hooks
+  }
+
+  emit(type, payload = {}) {
+    this.events.push({ type, ...payload });
+  }
+
+  drainEvents() {
+    const out = this.events;
+    this.events = [];
+    return out;
+  }
+
+  getTowerCost(towerType) {
+    const def = TOWERS[towerType];
+    if (!def) return Infinity;
+    return Math.max(15, Math.round(def.cost * (1 - this.modifiers.costDiscount)));
+  }
+
+  getUpgradeCost(tower) {
+    if (!tower || tower.level >= 3) return null;
+    const base = TOWERS[tower.type].cost;
+    const mult = tower.level === 1 ? 0.85 : 1.35;
+    return Math.max(20, Math.round(base * mult * (1 - this.modifiers.costDiscount)));
+  }
+
+  getSellRefund(tower) {
+    return Math.round(tower.investedCredits * 0.7);
+  }
+
+  canPlaceTower(gx, gy) {
+    if (gx < 0 || gx >= GRID_COLS || gy < 0 || gy >= GRID_ROWS) return false;
+    if (this.pathSet.has(`${gx},${gy}`)) return false;
+    return !this.towers.some((t) => t.gx === gx && t.gy === gy);
+  }
+
+  placeTower(towerType, gx, gy) {
+    const def = TOWERS[towerType];
+    if (!def) return { ok: false, reason: "invalid_type" };
+    if (!this.canPlaceTower(gx, gy)) return { ok: false, reason: "blocked_tile" };
+    const cost = this.getTowerCost(towerType);
+    if (this.credits < cost) return { ok: false, reason: "insufficient_credits" };
+
+    this.credits -= cost;
+    const tower = {
+      id: `tw_${this.nextId++}`,
+      type: towerType,
+      gx,
+      gy,
+      x: gx * TILE_SIZE + TILE_SIZE / 2,
+      y: gy * TILE_SIZE + TILE_SIZE / 2,
+      level: 1,
+      cooldown: 0,
+      angle: 0,
+      investedCredits: cost,
+      totalDamage: 0,
+      kills: 0,
+    };
+    this.towers.push(tower);
+    this.stats.towersBuilt += 1;
+    this.emit("tower_placed", { towerType, gx, gy, cost });
+    return { ok: true, tower };
+  }
+
+  upgradeTower(towerId) {
+    const tower = this.towers.find((t) => t.id === towerId);
+    if (!tower) return { ok: false, reason: "not_found" };
+    const cost = this.getUpgradeCost(tower);
+    if (cost === null) return { ok: false, reason: "max_level" };
+    if (this.credits < cost) return { ok: false, reason: "insufficient_credits" };
+
+    this.credits -= cost;
+    tower.level += 1;
+    tower.investedCredits += cost;
+    this.emit("tower_upgraded", { towerId, type: tower.type, level: tower.level, cost });
+    return { ok: true, tower };
+  }
+
+  sellTower(towerId) {
+    const idx = this.towers.findIndex((t) => t.id === towerId);
+    if (idx === -1) return { ok: false, reason: "not_found" };
+    const tower = this.towers[idx];
+    const refund = this.getSellRefund(tower);
+    this.credits += refund;
+    this.towers.splice(idx, 1);
+    this.emit("tower_sold", { towerId, refund });
+    return { ok: true, refund };
+  }
+
+  getTowerStats(tower) {
+    const base = TOWERS[tower.type];
+    const lvlScale = 1 + (tower.level - 1) * 0.48;
+    const rateScale = 1 + (tower.level - 1) * 0.14;
+    const rangeScale = 1 + (tower.level - 1) * 0.08;
+    const mutFire = this.activeMutator?.fireRateMult || 1;
+    const mutDamage = this.activeMutator?.damageMult || 1;
+    const mutArc = this.activeMutator?.extraArcChains || 0;
+    return {
+      range: base.range * rangeScale * this.modifiers.rangeMult,
+      fireRate: base.fireRate * rateScale * this.modifiers.fireRateMult * mutFire,
+      damage: Math.round(base.damage * lvlScale * this.modifiers.damageMult * mutDamage),
+      chainCount: (base.chainCount || 0) + (tower.level - 1) + this.modifiers.extraArcChains + mutArc,
+      pierceCount: (base.pierceCount || 0) + (tower.level - 1),
+      slowFactor: Math.min(0.68, (base.slowFactor || 0) + (tower.level - 1) * 0.08),
+      slowDuration: (base.slowDuration || 0) + (tower.level - 1) * 0.4,
+    };
+  }
+
+  startNextWave() {
+    if (this.phase !== "prep") return { ok: false, reason: "not_in_prep" };
+    if (this.wave >= this.totalWaves) return { ok: false, reason: "all_waves_done" };
+
+    if (this.wave > 0 || this.endlessLevel > 1) {
+      const earlyBonus = 12 + ((this.meta.upgrades?.early_bonus || 0) * 10);
+      this.credits += earlyBonus;
+      this.stats.creditsEarned += earlyBonus;
+    }
+
+    this.wave += 1;
+    this.globalWave += 1;
+    const effectiveWave = this.mode === "endless_levels" ? this.globalWave : this.wave;
+    this.spawnQueue = buildWaveQueue(this.wave, {
+      effectiveWave,
+      mutator: this.activeMutator,
+    });
+    this.spawnTimer = 0.05;
+    this.phase = "combat";
+    this.emit("wave_started", {
+      wave: this.wave,
+      globalWave: this.globalWave,
+      endlessLevel: this.endlessLevel,
+    });
+    return { ok: true, wave: this.wave, globalWave: this.globalWave };
+  }
+
+  continueEndlessOverdrive() {
+    if (this.mode !== "campaign" || this.phase !== "victory") {
+      return { ok: false, reason: "not_in_victory" };
+    }
+    this.endlessOverdrive = true;
+    this.totalWaves = Infinity;
+    this.phase = "draft";
+    this._rollDraftChoices();
+    this.emit("endless_overdrive_started", { wave: this.wave });
+    return { ok: true };
+  }
+
+  cashOutEndlessRun() {
+    if (this.phase === "victory" || this.phase === "defeat") {
+      return { ok: false, reason: "already_ended" };
+    }
+    if (this.globalWave === 0) {
+      return { ok: false, reason: "no_waves_played" };
+    }
+    const won = this.mode === "campaign" && this.endlessOverdrive;
+    this._finishRun(won);
+    return { ok: true, shardsEarned: this.stats.shardsEarned };
+  }
+
+  applyRewardedBoost() {
+    if (this.rewardedBoostUsed || this.phase === "victory" || this.phase === "defeat") {
+      return { ok: false, reason: "unavailable" };
+    }
+    this.rewardedBoostUsed = true;
+    this.credits += 75;
+    this.stats.creditsEarned += 75;
+    this.emit("rewarded_boost_applied", { credits: 75 });
+    return { ok: true, credits: 75 };
+  }
+
+  pickDraftCard(cardId) {
+    if (this.phase !== "draft" && this.phase !== "level_transition") {
+      return { ok: false, reason: "not_in_draft" };
+    }
+    const card = this.draftChoices.find((c) => c.id === cardId);
+    if (!card) return { ok: false, reason: "invalid_card" };
+
+    const ef = card.effect;
+    if (ef.fireRateMult) this.modifiers.fireRateMult *= ef.fireRateMult;
+    if (ef.damageMult) this.modifiers.damageMult *= ef.damageMult;
+    if (ef.rangeMult) this.modifiers.rangeMult *= ef.rangeMult;
+    if (ef.creditMult) this.modifiers.creditMult *= ef.creditMult;
+    if (ef.extraArcChains) this.modifiers.extraArcChains += ef.extraArcChains;
+    if (ef.slowedBonusDamage) this.modifiers.slowedBonusDamage += ef.slowedBonusDamage;
+    if (ef.heavyBonusDamage) this.modifiers.heavyBonusDamage += ef.heavyBonusDamage;
+    if (ef.costDiscount) this.modifiers.costDiscount = Math.min(0.36, this.modifiers.costDiscount + ef.costDiscount);
+    if (ef.shardMult) this.modifiers.shardMult *= ef.shardMult;
+    if (ef.healCore) this.coreHp = Math.min(this.maxCoreHp, this.coreHp + ef.healCore);
+    if (ef.instantCredits) {
+      this.credits += ef.instantCredits;
+      this.stats.creditsEarned += ef.instantCredits;
+    }
+
+    this.pickedCards.push(card.id);
+    this.draftChoices = [];
+
+    if (this.phase === "level_transition") {
+      this._advanceToNextEndlessLevel();
+      this.emit("card_picked", { cardId: card.id, wave: this.globalWave, endlessLevel: this.endlessLevel });
+      return { ok: true, card, advancedLevel: this.endlessLevel };
+    }
+
+    this.phase = "prep";
+    this.emit("card_picked", { cardId: card.id, wave: this.globalWave });
+    return { ok: true, card };
+  }
+
+  _advanceToNextEndlessLevel() {
+    let towerRefund = 0;
+    for (const t of this.towers) {
+      towerRefund += t.investedCredits;
+    }
+    const clearBonus = 40 + this.endlessLevel * 12;
+
+    this.endlessLevel += 1;
+    const nextMap = this.pendingNextLevel || generateEndlessLevel(this.endlessSeed, this.endlessLevel);
+    this.pendingNextLevel = null;
+
+    this.map = nextMap;
+    this.activeMutator = nextMap.mutator;
+    this.mapTheme = nextMap.theme;
+    const { pathSet, orderedTiles } = buildPathTiles(this.map.waypoints);
+    this.pathSet = pathSet;
+    this.orderedTiles = orderedTiles;
+    this.pixelPath = waypointsToPixels(this.map.waypoints);
+
+    this.towers = [];
+    this.enemies = [];
+    this.projectiles = [];
+    this.beams = [];
+    this.particles = [];
+    this.floatingTexts = [];
+    this.spawnQueue = [];
+
+    this.wave = 0;
+    this.totalWaves = ENDLESS_WAVES_PER_LEVEL;
+    const mutBonus = this.activeMutator?.bonusStartCredits || 0;
+    const totalGrant = towerRefund + clearBonus + mutBonus;
+    this.credits += totalGrant;
+    this.stats.creditsEarned += clearBonus + mutBonus;
+    this.coreHp = Math.min(this.maxCoreHp, this.coreHp + 2);
+    this.phase = "prep";
+
+    this.emit("level_started", {
+      endlessLevel: this.endlessLevel,
+      mapName: this.map.name,
+      towerRefund,
+      clearBonus: clearBonus + mutBonus,
+    });
+  }
+
+  _rollDraftChoices() {
+    const pool = [...ROGUELITE_CARDS];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(this.rng() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    this.draftChoices = pool.slice(0, 3);
+  }
+
+  _spawnEnemy(type, hpScale, waypointIndex = 0, x = null, y = null, speedScale = 1, extraArmor = 0) {
+    const def = ENEMIES[type];
+    const start = this.pixelPath[0];
+    const maxHp = Math.round(def.hp * hpScale);
+    this.enemies.push({
+      id: `en_${this.nextId++}`,
+      type,
+      x: x ?? start.x,
+      y: y ?? start.y,
+      waypointIndex,
+      hp: maxHp,
+      maxHp,
+      speed: def.speed * speedScale,
+      armor: def.armor + extraArmor,
+      reward: def.reward,
+      coreDamage: def.coreDamage,
+      radius: def.radius,
+      color: def.color,
+      isBoss: Boolean(def.isBoss),
+      isElite: Boolean(def.isElite),
+      slowTimer: 0,
+      slowFactor: 0,
+      hitFlash: 0,
+      distanceTraveled: 0,
+    });
+  }
+
+  step(rawDt) {
+    if (
+      this.paused ||
+      this.phase === "victory" ||
+      this.phase === "defeat" ||
+      this.phase === "draft" ||
+      this.phase === "level_transition"
+    ) {
+      return;
+    }
+    const clamped = Math.min(0.05, Math.max(0, rawDt));
+    const dt = clamped * this.speedMultiplier;
+    this.stats.elapsedSec += dt;
+
+    this._updateVisualEffects(dt);
+
+    if (this.phase !== "combat") return;
+
+    // 1. Spawn queue
+    if (this.spawnQueue.length > 0) {
+      this.spawnTimer -= dt;
+      while (this.spawnQueue.length > 0 && this.spawnTimer <= 0) {
+        const next = this.spawnQueue.shift();
+        this._spawnEnemy(next.type, next.hpScale, 0, null, null, next.speedScale || 1, next.extraArmor || 0);
+        if (this.spawnQueue.length > 0) {
+          this.spawnTimer += this.spawnQueue[0].delay;
+        }
+      }
+    }
+
+    // 2. Move enemies along path
+    for (let i = this.enemies.length - 1; i >= 0; i--) {
+      const e = this.enemies[i];
+      if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
+      if (e.slowTimer > 0) {
+        e.slowTimer = Math.max(0, e.slowTimer - dt);
+        if (e.slowTimer === 0) e.slowFactor = 0;
+      }
+
+      const effectiveSpeed = e.speed * (1 - e.slowFactor);
+      let remaining = effectiveSpeed * dt;
+
+      while (remaining > 0 && e.waypointIndex < this.pixelPath.length - 1) {
+        const target = this.pixelPath[e.waypointIndex + 1];
+        const dx = target.x - e.x;
+        const dy = target.y - e.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= remaining) {
+          e.x = target.x;
+          e.y = target.y;
+          e.distanceTraveled += dist;
+          e.waypointIndex += 1;
+          remaining -= dist;
+        } else {
+          e.x += (dx / dist) * remaining;
+          e.y += (dy / dist) * remaining;
+          e.distanceTraveled += remaining;
+          remaining = 0;
+        }
+      }
+
+      if (e.waypointIndex >= this.pixelPath.length - 1) {
+        this.coreHp = Math.max(0, this.coreHp - e.coreDamage);
+        this.enemies.splice(i, 1);
+        this.emit("core_hit", { damage: e.coreDamage, coreHp: this.coreHp });
+        if (this.coreHp <= 0) {
+          this._finishRun(false);
+          return;
+        }
+      }
+    }
+
+    // 3. Towers acquire targets & fire
+    for (const tower of this.towers) {
+      tower.cooldown = Math.max(0, tower.cooldown - dt);
+      if (tower.cooldown > 0 || this.enemies.length === 0) continue;
+
+      const tStats = this.getTowerStats(tower);
+      const inRange = this.enemies.filter(
+        (e) => Math.hypot(e.x - tower.x, e.y - tower.y) <= tStats.range
+      );
+      if (inRange.length === 0) continue;
+
+      // Target furthest along the track
+      inRange.sort((a, b) => b.distanceTraveled - a.distanceTraveled);
+      const primary = inRange[0];
+      tower.angle = Math.atan2(primary.y - tower.y, primary.x - tower.x);
+      tower.cooldown = 1 / tStats.fireRate;
+
+      this._fireTower(tower, tStats, primary, inRange);
+    }
+
+    // 4. Update projectiles
+    for (let i = this.projectiles.length - 1; i >= 0; i--) {
+      const p = this.projectiles[i];
+      const target = this.enemies.find((e) => e.id === p.targetId);
+      if (!target) {
+        this.projectiles.splice(i, 1);
+        continue;
+      }
+      const dx = target.x - p.x;
+      const dy = target.y - p.y;
+      const dist = Math.hypot(dx, dy);
+      const stepDist = p.speed * dt;
+      if (dist <= stepDist + target.radius) {
+        this._damageEnemy(target, p.damage, p.tower, { ignoreArmor: false });
+        this.projectiles.splice(i, 1);
+      } else {
+        p.x += (dx / dist) * stepDist;
+        p.y += (dy / dist) * stepDist;
+      }
+    }
+
+    // 5. Check wave clear
+    if (this.spawnQueue.length === 0 && this.enemies.length === 0 && this.phase === "combat") {
+      const effectiveWave = this.mode === "endless_levels" ? this.globalWave : this.wave;
+      const waveBonus = 20 + effectiveWave * 5;
+      this.credits += waveBonus;
+      this.stats.creditsEarned += waveBonus;
+      this.emit("wave_cleared", {
+        wave: this.wave,
+        globalWave: this.globalWave,
+        endlessLevel: this.endlessLevel,
+        bonus: waveBonus,
+      });
+
+      if (this.mode === "endless_levels") {
+        if (this.wave >= this.totalWaves) {
+          this.stats.endlessLevelsCleared += 1;
+          this.pendingNextLevel = generateEndlessLevel(this.endlessSeed, this.endlessLevel + 1);
+          this.phase = "level_transition";
+          this._rollDraftChoices();
+          this.emit("level_cleared", {
+            endlessLevel: this.endlessLevel,
+            nextLevel: this.pendingNextLevel,
+          });
+        } else {
+          this.phase = "draft";
+          this._rollDraftChoices();
+        }
+      } else if (this.wave >= this.totalWaves && !this.endlessOverdrive) {
+        this._finishRun(true);
+      } else {
+        this.phase = "draft";
+        this._rollDraftChoices();
+      }
+    }
+  }
+
+  _fireTower(tower, tStats, primary, inRange) {
+    if (tower.type === "pulse") {
+      this.projectiles.push({
+        x: tower.x,
+        y: tower.y,
+        targetId: primary.id,
+        speed: TOWERS.pulse.projectileSpeed,
+        damage: tStats.damage,
+        color: TOWERS.pulse.color,
+        tower,
+      });
+      this.emit("sfx_shoot", { towerType: "pulse" });
+      return;
+    }
+
+    if (tower.type === "cryo") {
+      for (const e of inRange) {
+        e.slowFactor = Math.max(e.slowFactor, tStats.slowFactor);
+        e.slowTimer = Math.max(e.slowTimer, tStats.slowDuration);
+        this._damageEnemy(e, tStats.damage, tower, { ignoreArmor: true });
+      }
+      this.beams.push({
+        kind: "ring",
+        x: tower.x,
+        y: tower.y,
+        radius: tStats.range,
+        color: TOWERS.cryo.color,
+        life: 0.25,
+        maxLife: 0.25,
+      });
+      this.emit("sfx_shoot", { towerType: "cryo" });
+      return;
+    }
+
+    if (tower.type === "arc") {
+      const hitIds = new Set([primary.id]);
+      const points = [{ x: tower.x, y: tower.y }, { x: primary.x, y: primary.y }];
+      this._damageEnemy(primary, tStats.damage, tower, { ignoreArmor: false });
+
+      let current = primary;
+      for (let c = 1; c < tStats.chainCount; c++) {
+        let bestNext = null;
+        let bestDist = TOWERS.arc.chainRange;
+        for (const cand of this.enemies) {
+          if (hitIds.has(cand.id)) continue;
+          const d = Math.hypot(cand.x - current.x, cand.y - current.y);
+          if (d <= bestDist) {
+            bestDist = d;
+            bestNext = cand;
+          }
+        }
+        if (!bestNext) break;
+        hitIds.add(bestNext.id);
+        points.push({ x: bestNext.x, y: bestNext.y });
+        this._damageEnemy(bestNext, Math.round(tStats.damage * 0.85), tower, { ignoreArmor: false });
+        current = bestNext;
+      }
+
+      this.beams.push({
+        kind: "chain",
+        points,
+        color: TOWERS.arc.color,
+        life: 0.18,
+        maxLife: 0.18,
+      });
+      this.emit("sfx_shoot", { towerType: "arc" });
+      return;
+    }
+
+    if (tower.type === "rail") {
+      const angle = Math.atan2(primary.y - tower.y, primary.x - tower.x);
+      const endX = tower.x + Math.cos(angle) * Math.max(CANVAS_WIDTH, tStats.range);
+      const endY = tower.y + Math.sin(angle) * Math.max(CANVAS_WIDTH, tStats.range);
+      const ux = Math.cos(angle);
+      const uy = Math.sin(angle);
+
+      // Hit up to pierceCount enemies near ray
+      const candidates = [];
+      for (const e of this.enemies) {
+        const vx = e.x - tower.x;
+        const vy = e.y - tower.y;
+        const proj = vx * ux + vy * uy;
+        if (proj < 0) continue;
+        const perp = Math.abs(vx * uy - vy * ux);
+        if (perp <= e.radius + 14) {
+          candidates.push({ enemy: e, proj });
+        }
+      }
+      candidates.sort((a, b) => a.proj - b.proj);
+      for (const c of candidates.slice(0, tStats.pierceCount)) {
+        let dmg = tStats.damage;
+        if ((c.enemy.isBoss || c.enemy.type === "bruiser") && this.modifiers.heavyBonusDamage > 0) {
+          dmg = Math.round(dmg * (1 + this.modifiers.heavyBonusDamage));
+        }
+        this._damageEnemy(c.enemy, dmg, tower, { ignoreArmor: true });
+      }
+
+      this.beams.push({
+        kind: "line",
+        x1: tower.x,
+        y1: tower.y,
+        x2: endX,
+        y2: endY,
+        color: TOWERS.rail.color,
+        life: 0.22,
+        maxLife: 0.22,
+      });
+      this.emit("sfx_shoot", { towerType: "rail" });
+    }
+  }
+
+  _damageEnemy(enemy, rawDamage, tower, { ignoreArmor = false } = {}) {
+    if (!this.enemies.includes(enemy)) return;
+    let dmg = rawDamage;
+    if (enemy.slowTimer > 0 && this.modifiers.slowedBonusDamage > 0) {
+      dmg = Math.round(dmg * (1 + this.modifiers.slowedBonusDamage));
+    }
+    const armor = ignoreArmor ? 0 : enemy.armor;
+    const finalDmg = Math.max(2, dmg - armor);
+    enemy.hp -= finalDmg;
+    enemy.hitFlash = 0.1;
+
+    this.stats.damageDealt += finalDmg;
+    if (tower) tower.totalDamage += finalDmg;
+
+    if (enemy.hp <= 0) {
+      const idx = this.enemies.indexOf(enemy);
+      if (idx !== -1) this.enemies.splice(idx, 1);
+
+      const mutCredit = this.activeMutator?.creditMult || 1;
+      const bounty = Math.round(enemy.reward * this.modifiers.creditMult * mutCredit);
+      this.credits += bounty;
+      this.stats.creditsEarned += bounty;
+      this.stats.kills += 1;
+      if (tower) {
+        tower.kills += 1;
+        this.stats.towerKills[tower.type] = (this.stats.towerKills[tower.type] || 0) + 1;
+      }
+
+      const def = ENEMIES[enemy.type];
+      if (def.spawnsOnDeath) {
+        const effWave = this.mode === "endless_levels" ? this.globalWave : this.wave;
+        for (let k = 0; k < def.spawnsOnDeath.count; k++) {
+          const offset = (k - 0.5) * 14;
+          this._spawnEnemy(
+            def.spawnsOnDeath.type,
+            1 + effWave * 0.14,
+            enemy.waypointIndex,
+            enemy.x + offset,
+            enemy.y - offset
+          );
+        }
+      }
+
+      if (this.particles.length < 180) {
+        for (let p = 0; p < 6; p++) {
+          const a = (Math.PI * 2 * p) / 6;
+          this.particles.push({
+            x: enemy.x,
+            y: enemy.y,
+            vx: Math.cos(a) * (40 + this.rng() * 50),
+            vy: Math.sin(a) * (40 + this.rng() * 50),
+            color: enemy.color,
+            life: 0.35,
+            maxLife: 0.35,
+          });
+        }
+      }
+      if (this.floatingTexts.length < 40) {
+        this.floatingTexts.push({
+          x: enemy.x,
+          y: enemy.y - 10,
+          text: `+${bounty}`,
+          color: "#fbbf24",
+          life: 0.65,
+        });
+      }
+    }
+  }
+
+  _updateVisualEffects(dt) {
+    for (let i = this.beams.length - 1; i >= 0; i--) {
+      this.beams[i].life -= dt;
+      if (this.beams[i].life <= 0) this.beams.splice(i, 1);
+    }
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) this.particles.splice(i, 1);
+    }
+    for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+      const ft = this.floatingTexts[i];
+      ft.y -= 24 * dt;
+      ft.life -= dt;
+      if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+    }
+  }
+
+  _finishRun(won) {
+    this.phase = won ? "victory" : "defeat";
+    const waveScore = this.mode === "endless_levels" ? this.globalWave : this.wave;
+    const levelBonus = this.stats.endlessLevelsCleared * 10;
+    const victoryBonus = won || this.endlessOverdrive ? 25 : 0;
+    const baseShards = waveScore * 3 + Math.floor(this.stats.kills / 12) + levelBonus + victoryBonus;
+    const totalShards = Math.max(2, Math.round(baseShards * this.modifiers.shardMult));
+    this.stats.shardsEarned = totalShards;
+    this.emit("run_ended", {
+      won,
+      mode: this.mode,
+      endlessLevel: this.endlessLevel,
+      waveReached: waveScore,
+      shardsEarned: totalShards,
+      kills: this.stats.kills,
+      mapId: this.map.id,
+    });
+  }
+}
+
+// --- synth.js ---
+/**
+ * Procedural Web Audio API sound synthesizer.
+ * Zero external audio assets needed (<3 KB), instant load, mute-safe.
+ */
+class SynthAudio {
+  constructor(muted = false) {
+    this.muted = muted;
+    this.ctx = null;
+    this._lastShotAt = 0;
+  }
+
+  setMuted(muted) {
+    this.muted = Boolean(muted);
+  }
+
+  unlock() {
+    if (this.muted || typeof window === "undefined") return;
+    try {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === "suspended") {
+        this.ctx.resume().catch(() => {});
+      }
+    } catch {
+      // AudioContext unavailable in headless environments
+    }
+  }
+
+  _tone({ freq = 440, endFreq = 220, duration = 0.09, type = "sine", gain = 0.08 }) {
+    if (this.muted || !this.ctx) return;
+    try {
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const vol = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+
+      vol.gain.setValueAtTime(gain, now);
+      vol.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      osc.connect(vol);
+      vol.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.01);
+    } catch {
+      // Ignore audio errors
+    }
+  }
+
+  playShot(towerType) {
+    const nowMs = performance.now();
+    if (nowMs - this._lastShotAt < 45) return; // Prevent audio clipping during 2x speed bursts
+    this._lastShotAt = nowMs;
+
+    if (towerType === "pulse") {
+      this._tone({ freq: 620, endFreq: 260, duration: 0.06, type: "triangle", gain: 0.05 });
+    } else if (towerType === "arc") {
+      this._tone({ freq: 880, endFreq: 340, duration: 0.08, type: "sawtooth", gain: 0.045 });
+    } else if (towerType === "cryo") {
+      this._tone({ freq: 520, endFreq: 780, duration: 0.11, type: "sine", gain: 0.05 });
+    } else if (towerType === "rail") {
+      this._tone({ freq: 240, endFreq: 75, duration: 0.16, type: "sawtooth", gain: 0.08 });
+    }
+  }
+
+  playBuild() {
+    this._tone({ freq: 380, endFreq: 660, duration: 0.09, type: "triangle", gain: 0.07 });
+  }
+
+  playWaveStart() {
+    this._tone({ freq: 320, endFreq: 520, duration: 0.14, type: "sine", gain: 0.07 });
+  }
+
+  playCardPick() {
+    this._tone({ freq: 520, endFreq: 880, duration: 0.13, type: "triangle", gain: 0.08 });
+  }
+
+  playCoreHit() {
+    this._tone({ freq: 150, endFreq: 55, duration: 0.18, type: "square", gain: 0.09 });
+  }
+
+  playEnd(won) {
+    if (won) {
+      this._tone({ freq: 440, endFreq: 880, duration: 0.28, type: "triangle", gain: 0.09 });
+    } else {
+      this._tone({ freq: 240, endFreq: 70, duration: 0.35, type: "sawtooth", gain: 0.09 });
+    }
+  }
+}
+
+// --- analytics_client.js ---
+/**
+ * Privacy-safe telemetry client.
+ * - Sends events ONLY when served from local Studio analytics server or explicit ?telemetry=url.
+ * - Zero external requests when hosted on Poki/CrazyGames/itch.io (strict portal compliance).
+ */
+class AnalyticsClient {
+  constructor() {
+    this.sessionId = this._makeSessionId();
+    this.endpoint = this._resolveEndpoint();
+  }
+
+  _makeSessionId() {
+    return `ses_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  }
+
+  _resolveEndpoint() {
+    if (typeof window === "undefined") return null;
+    try {
+      const host = window.location.hostname;
+      if (host === "localhost" || host === "127.0.0.1") {
+        return `${window.location.origin}/api/event`;
+      }
+      const params = new URLSearchParams(window.location.search);
+      const custom = params.get("telemetry");
+      if (custom && custom.startsWith("http")) return custom;
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  track(eventName, payload = {}) {
+    if (!this.endpoint || typeof fetch === "undefined") return;
+    try {
+      const body = JSON.stringify({
+        session_id: this.sessionId,
+        event_name: eventName,
+        platform: typeof window !== "undefined" ? (window.AEGIS_PLATFORM || "standalone") : "node",
+        payload,
+        ts: new Date().toISOString(),
+      });
+      fetch(this.endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+        keepalive: true,
+      }).catch(() => {});
+    } catch {
+      // Never impact gameplay if analytics endpoint is offline
+    }
+  }
+}
+
+// --- sdk_adapter.js ---
+/**
+ * Unified Web Portal & Monetization SDK Adapter.
+ * Automatically detects CrazyGames SDK, Poki SDK, or Standalone/itch.io mode.
+ * Resilient to AdBlockers and strict Incognito environments.
+ */
+class PlatformSDKAdapter {
+  constructor() {
+    this.provider = this._detectProvider();
+    if (typeof window !== "undefined") {
+      window.AEGIS_PLATFORM = this.provider;
+    }
+  }
+
+  _detectProvider() {
+    if (typeof window === "undefined") return "standalone";
+    if (window.CrazyGames && window.CrazyGames.SDK) return "crazygames";
+    if (window.PokiSDK) return "poki";
+    if (window.location.hostname.includes("itch.zone") || window.location.hostname.includes("itch.io")) {
+      return "itchio";
+    }
+    return "standalone";
+  }
+
+  isPortalRestricted() {
+    // Poki & CrazyGames forbid external donation/store links inside the build
+    return this.provider === "poki" || this.provider === "crazygames";
+  }
+
+  gameplayStart() {
+    try {
+      if (this.provider === "crazygames" && window.CrazyGames?.SDK?.game?.gameplayStart) {
+        window.CrazyGames.SDK.game.gameplayStart();
+      } else if (this.provider === "poki" && window.PokiSDK?.gameplayStart) {
+        window.PokiSDK.gameplayStart();
+      }
+    } catch {
+      // AdBlocker or SDK stub safety
+    }
+  }
+
+  gameplayStop() {
+    try {
+      if (this.provider === "crazygames" && window.CrazyGames?.SDK?.game?.gameplayStop) {
+        window.CrazyGames.SDK.game.gameplayStop();
+      } else if (this.provider === "poki" && window.PokiSDK?.gameplayStop) {
+        window.PokiSDK.gameplayStop();
+      }
+    } catch {
+      // Safe fallback
+    }
+  }
+
+  async showRewardedBoost({ onPauseAudio, onResumeAudio } = {}) {
+    if (onPauseAudio) onPauseAudio();
+    try {
+      if (this.provider === "crazygames" && window.CrazyGames?.SDK?.ad?.requestAd) {
+        await new Promise((resolve, reject) => {
+          window.CrazyGames.SDK.ad.requestAd("rewarded", {
+            adFinished: () => resolve(true),
+            adError: () => reject(new Error("ad_error")),
+          });
+        });
+        return { granted: true, source: "crazygames_rewarded" };
+      }
+
+      if (this.provider === "poki" && window.PokiSDK?.rewardedBreak) {
+        const success = await window.PokiSDK.rewardedBreak();
+        return { granted: Boolean(success), source: "poki_rewarded" };
+      }
+
+      // Standalone / itch.io: legitimate free once-per-run tactical Overclock supply drop
+      return { granted: true, source: "standalone_overclock_drop" };
+    } catch {
+      // Graceful fallback if AdBlocker blocks portal SDK
+      return { granted: false, source: "blocked_or_unavailable" };
+    } finally {
+      if (onResumeAudio) onResumeAudio();
+    }
+  }
+}
+
+// --- main.js ---
+/**
+ * Frontend Canvas 2D renderer, input controller, and UI binding for Aegis Pulse: Grid Defense.
+ */
+
+
+
+
+
+
+const storage = new SafeStorage();
+const sdk = new PlatformSDKAdapter();
+const analytics = new AnalyticsClient();
+let metaState = storage.loadMeta();
+const audio = new SynthAudio(metaState.muted);
+
+let selectedMapId = metaState.unlockedMaps[0] || "sector_01";
+let endlessSeed = 20261206;
+let sim = new GameSimulation({ mapId: selectedMapId, meta: metaState, endlessSeed });
+let buildType = "pulse";
+let selectedTowerId = null;
+let hoverTile = null;
+let lastFrameTime = performance.now();
+let gameplayNotified = false;
+let committedShardsInRun = 0;
+let victoryRecordedInRun = false;
+let runCountedInMeta = false;
+
+// DOM elements
+const canvas = document.getElementById("game-canvas");
+const ctx = canvas.getContext("2d");
+
+const hudCore = document.getElementById("hud-core");
+const hudCredits = document.getElementById("hud-credits");
+const hudWave = document.getElementById("hud-wave");
+const hudShards = document.getElementById("hud-shards");
+const hudMutatorPill = document.getElementById("hud-mutator-pill");
+const hudMutator = document.getElementById("hud-mutator");
+
+const btnWave = document.getElementById("btn-wave");
+const btnBoost = document.getElementById("btn-boost");
+const btnSpeed = document.getElementById("btn-speed");
+const btnPause = document.getElementById("btn-pause");
+const btnMute = document.getElementById("btn-mute");
+const btnCashout = document.getElementById("btn-cashout");
+const btnLab = document.getElementById("btn-lab");
+
+const towerBar = document.getElementById("tower-bar");
+const inspectorText = document.getElementById("inspector-text");
+const inspectorActions = document.getElementById("inspector-actions");
+const btnUpgrade = document.getElementById("btn-upgrade");
+const btnSell = document.getElementById("btn-sell");
+const btnDeselect = document.getElementById("btn-deselect");
+
+const overlayMenu = document.getElementById("overlay-menu");
+const overlayDraft = document.getElementById("overlay-draft");
+const overlayEnd = document.getElementById("overlay-end");
+const overlaySupporter = document.getElementById("overlay-supporter");
+
+const sectorList = document.getElementById("sector-list");
+const endlessSeedBar = document.getElementById("endless-seed-bar");
+const inputSeed = document.getElementById("input-seed");
+const btnRerollSeed = document.getElementById("btn-reroll-seed");
+const labList = document.getElementById("lab-list");
+const menuShards = document.getElementById("menu-shards");
+const menuStats = document.getElementById("menu-stats");
+const btnDeploy = document.getElementById("btn-deploy");
+const btnSupporter = document.getElementById("btn-supporter");
+const btnSupporterClose = document.getElementById("btn-supporter-close");
+
+const draftTitle = document.getElementById("draft-title");
+const draftSubtitle = document.getElementById("draft-subtitle");
+const draftNextLevel = document.getElementById("draft-next-level");
+const draftCards = document.getElementById("draft-cards");
+const endTitle = document.getElementById("end-title");
+const endSubtitle = document.getElementById("end-subtitle");
+const endSummary = document.getElementById("end-summary");
+const btnEndMenu = document.getElementById("btn-end-menu");
+const btnEndless = document.getElementById("btn-endless");
+const btnEndRetry = document.getElementById("btn-end-retry");
+
+if (sdk.isPortalRestricted()) {
+  btnSupporter.classList.add("hidden");
+}
+
+function updateMuteButton() {
+  btnMute.textContent = audio.muted ? "SFX: OFF" : "SFX: ON";
+}
+updateMuteButton();
+
+function buildTowerButtons() {
+  towerBar.innerHTML = "";
+  for (const def of Object.values(TOWERS)) {
+    const cost = sim.getTowerCost(def.id);
+    const btn = document.createElement("button");
+    btn.className = `tower-btn${buildType === def.id && !selectedTowerId ? " active" : ""}`;
+    btn.title = def.description;
+    btn.innerHTML = `
+      <span class="tower-swatch" style="background:${def.color}"></span>
+      <span>[${def.hotkey}] ${def.name}</span>
+      <strong>${cost}</strong>
+    `;
+    btn.addEventListener("click", () => {
+      audio.unlock();
+      selectedTowerId = null;
+      buildType = def.id;
+      syncUI();
+    });
+    towerBar.appendChild(btn);
+  }
+}
+
+function renderMenu() {
+  menuShards.textContent = String(metaState.coreShards);
+  menuStats.textContent =
+    `Runs: ${metaState.totalRuns} • Campaign Best: ${metaState.bestWave}/15 (${metaState.victories} Wins) • ` +
+    `Endless Best: Lv.${metaState.bestEndlessLevel || 0} (W${metaState.bestEndlessWave || 0})`;
+
+  // Sectors + Endless Protocol
+  sectorList.innerHTML = "";
+  for (const map of MAPS) {
+    const unlocked = metaState.unlockedMaps.includes(map.id);
+    const card = document.createElement("div");
+    card.className = `choice-card${selectedMapId === map.id ? " selected" : ""}`;
+    card.innerHTML = `
+      <div>
+        <span class="badge">${map.difficulty}</span>
+        <h3 style="margin-top:6px;font-size:14px">${map.name}</h3>
+        <p class="muted-text" style="margin-top:4px">${map.description}</p>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+        <span class="muted-text">${unlocked ? (selectedMapId === map.id ? "Selected" : "Unlocked") : `Unlock: ${map.unlockCost} Shards`}</span>
+        <button class="btn btn-sm ${unlocked ? "btn-primary" : "btn-accent"}">${unlocked ? "Select" : `Unlock (${map.unlockCost})`}</button>
+      </div>
+    `;
+    card.addEventListener("click", () => {
+      audio.unlock();
+      if (unlocked) {
+        selectedMapId = map.id;
+      } else if (metaState.coreShards >= map.unlockCost) {
+        metaState.coreShards -= map.unlockCost;
+        metaState.unlockedMaps.push(map.id);
+        selectedMapId = map.id;
+        storage.saveMeta(metaState);
+        analytics.track("sector_unlocked", { map_id: map.id });
+      }
+      renderMenu();
+    });
+    sectorList.appendChild(card);
+  }
+
+  // Endless Protocol Card
+  const endlessCard = document.createElement("div");
+  endlessCard.className = `choice-card${selectedMapId === ENDLESS_SECTOR_INFO.id ? " selected" : ""}`;
+  endlessCard.innerHTML = `
+    <div>
+      <span class="badge endless">${ENDLESS_SECTOR_INFO.difficulty}</span>
+      <h3 style="margin-top:6px;font-size:14px">${ENDLESS_SECTOR_INFO.name}</h3>
+      <p class="muted-text" style="margin-top:4px">${ENDLESS_SECTOR_INFO.description}</p>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+      <span class="muted-text">${selectedMapId === ENDLESS_SECTOR_INFO.id ? "Selected" : `Best: Lv.${metaState.bestEndlessLevel || 0}`}</span>
+      <button class="btn btn-sm btn-primary">Select</button>
+    </div>
+  `;
+  endlessCard.addEventListener("click", () => {
+    audio.unlock();
+    selectedMapId = ENDLESS_SECTOR_INFO.id;
+    renderMenu();
+  });
+  sectorList.appendChild(endlessCard);
+
+  endlessSeedBar.classList.toggle("hidden", selectedMapId !== ENDLESS_SECTOR_INFO.id);
+
+  // Core Lab Upgrades
+  labList.innerHTML = "";
+  for (const up of META_UPGRADES) {
+    const lvl = metaState.upgrades[up.id] || 0;
+    const cost = metaUpgradeCost(up.id, lvl);
+    const canBuy = cost !== null && metaState.coreShards >= cost;
+    const card = document.createElement("div");
+    card.className = "choice-card";
+    card.innerHTML = `
+      <div>
+        <span class="badge">Lvl ${lvl}/${up.maxLevel}</span>
+        <h3 style="margin-top:6px;font-size:14px">${up.name}</h3>
+        <p class="muted-text" style="margin-top:4px">${up.description}</p>
+      </div>
+      <button class="btn btn-sm ${canBuy ? "btn-primary" : "btn-ghost"}" ${canBuy ? "" : "disabled"}>
+        ${cost === null ? "MAXED" : `Upgrade (${cost} Shards)`}
+      </button>
+    `;
+    const btn = card.querySelector("button");
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      audio.unlock();
+      if (cost !== null && metaState.coreShards >= cost) {
+        metaState.coreShards -= cost;
+        metaState.upgrades[up.id] = lvl + 1;
+        storage.saveMeta(metaState);
+        audio.playCardPick();
+        analytics.track("meta_upgrade_bought", { upgrade_id: up.id, new_level: lvl + 1 });
+        renderMenu();
+        hudShards.textContent = String(metaState.coreShards);
+      }
+    });
+    labList.appendChild(card);
+  }
+}
+
+function startNewRun() {
+  endlessSeed = Math.max(1, Number(inputSeed.value) || 20261206);
+  const mode = selectedMapId === ENDLESS_SECTOR_INFO.id ? "endless_levels" : "campaign";
+  sim = new GameSimulation({ mapId: selectedMapId, mode, endlessSeed, meta: metaState });
+  selectedTowerId = null;
+  committedShardsInRun = 0;
+  victoryRecordedInRun = false;
+  runCountedInMeta = false;
+  overlayMenu.classList.add("hidden");
+  overlayEnd.classList.add("hidden");
+  overlayDraft.classList.add("hidden");
+  if (!gameplayNotified) {
+    sdk.gameplayStart();
+    gameplayNotified = true;
+  }
+  analytics.track("run_started", { map_id: selectedMapId, mode, endless_seed: endlessSeed });
+  syncUI();
+}
+
+function renderDraftOverlay() {
+  const isTransition = sim.phase === "level_transition" && sim.pendingNextLevel;
+  if (isTransition) {
+    const next = sim.pendingNextLevel;
+    draftTitle.textContent = `ENDLESS LEVEL ${sim.endlessLevel} CLEARED — ADVANCE TO LEVEL ${sim.endlessLevel + 1}`;
+    draftSubtitle.textContent = "Install 1 Overclock Module to deploy onto the next procedural sector:";
+    draftNextLevel.innerHTML =
+      `<strong>Next Sector:</strong> ${next.name} &bull; ` +
+      `<strong>Mutator:</strong> ${next.mutator.name} (${next.mutator.description})<br>` +
+      `<span class="muted-text">Transition Bonus: +2 Core Integrity restored, 100% Tower Credits refunded, +${40 + sim.endlessLevel * 12} Clear Credits.</span>`;
+    draftNextLevel.classList.remove("hidden");
+  } else {
+    draftTitle.textContent = sim.endlessOverdrive
+      ? `OVERDRIVE WAVE ${sim.wave} CLEARED — SELECT OVERCLOCK MODULE`
+      : "WAVE CLEARED — SELECT OVERCLOCK MODULE";
+    draftSubtitle.textContent = "Choose 1 permanent tactical modifier for the remainder of this run:";
+    draftNextLevel.classList.add("hidden");
+  }
+
+  draftCards.innerHTML = "";
+  for (const card of sim.draftChoices) {
+    const el = document.createElement("div");
+    el.className = "choice-card";
+    const rarityClass = card.rarity === "Rare" ? "rare" : card.rarity === "Uncommon" ? "uncommon" : "";
+    el.innerHTML = `
+      <div>
+        <span class="badge ${rarityClass}">${card.rarity}</span>
+        <h3 style="margin-top:8px;font-size:15px">${card.name}</h3>
+        <p class="muted-text" style="margin-top:6px;line-height:1.45">${card.description}</p>
+      </div>
+      <button class="btn btn-primary btn-sm">${isTransition ? `Install & Deploy Lv.${sim.endlessLevel + 1}` : "Install Module"}</button>
+    `;
+    el.addEventListener("click", () => {
+      audio.unlock();
+      const res = sim.pickDraftCard(card.id);
+      if (res.ok) {
+        audio.playCardPick();
+        if (res.advancedLevel) {
+          selectedTowerId = null;
+        }
+        overlayDraft.classList.add("hidden");
+        analytics.track("card_picked", {
+          card_id: card.id,
+          wave: sim.mode === "endless_levels" ? sim.globalWave : sim.wave,
+          endless_level: sim.endlessLevel,
+        });
+        syncUI();
+      }
+    });
+    draftCards.appendChild(el);
+  }
+  overlayDraft.classList.remove("hidden");
+}
+
+function renderEndOverlay(won) {
+  if (gameplayNotified) {
+    sdk.gameplayStop();
+    gameplayNotified = false;
+  }
+  if (!runCountedInMeta) {
+    metaState.totalRuns += 1;
+    runCountedInMeta = true;
+  }
+  if (sim.mode === "endless_levels") {
+    metaState.bestEndlessLevel = Math.max(metaState.bestEndlessLevel || 0, sim.endlessLevel);
+    metaState.bestEndlessWave = Math.max(metaState.bestEndlessWave || 0, sim.globalWave);
+  } else {
+    metaState.bestWave = Math.max(metaState.bestWave, Math.min(15, sim.wave));
+    if (sim.endlessOverdrive) {
+      metaState.bestEndlessWave = Math.max(metaState.bestEndlessWave || 0, sim.wave);
+    }
+    if (won && !victoryRecordedInRun) {
+      metaState.victories += 1;
+      victoryRecordedInRun = true;
+    }
+  }
+  const shardDelta = Math.max(0, sim.stats.shardsEarned - committedShardsInRun);
+  metaState.coreShards += shardDelta;
+  committedShardsInRun = sim.stats.shardsEarned;
+  storage.saveMeta(metaState);
+
+  audio.playEnd(won);
+  analytics.track("run_ended", {
+    won,
+    mode: sim.mode,
+    endless_level: sim.endlessLevel,
+    map_id: sim.map.id,
+    wave_reached: sim.mode === "endless_levels" ? sim.globalWave : sim.wave,
+    kills: sim.stats.kills,
+    damage_dealt: sim.stats.damageDealt,
+    shards_earned: shardDelta,
+    towers_built: sim.stats.towersBuilt,
+    tower_kills: sim.stats.towerKills,
+    cards_picked: sim.pickedCards,
+    rewarded_boost_used: sim.rewardedBoostUsed,
+    elapsed_sec: Math.round(sim.stats.elapsedSec),
+  });
+
+  const canEnterOverdrive = sim.mode === "campaign" && won && !sim.endlessOverdrive;
+  btnEndless.classList.toggle("hidden", !canEnterOverdrive);
+
+  if (sim.mode === "endless_levels") {
+    endTitle.textContent = "ENDLESS PROTOCOL COMPLETE";
+    endSubtitle.textContent = `Reached Endless Level ${sim.endlessLevel} (Total Wave ${sim.globalWave}) with ${sim.stats.endlessLevelsCleared} sectors cleared.`;
+  } else if (sim.endlessOverdrive) {
+    endTitle.textContent = "ENDLESS OVERDRIVE COMPLETE";
+    endSubtitle.textContent = `Survived through Overdrive Wave ${sim.wave} in ${sim.map.name}!`;
+  } else {
+    endTitle.textContent = won ? "VICTORY — SECTOR SECURED" : "CORE BREACHED — RUN COMPLETE";
+    endSubtitle.textContent = won
+      ? `All ${sim.totalWaves} waves neutralized in ${sim.map.name}! Push into Endless Overdrive (Wave 16+) or bank your Core Shards.`
+      : `Defended through Wave ${sim.wave} of ${sim.totalWaves}. Spend Core Shards to grow stronger.`;
+  }
+
+  const waveLabel =
+    sim.mode === "endless_levels"
+      ? `Lv.${sim.endlessLevel} (Wave ${sim.globalWave})`
+      : sim.endlessOverdrive
+      ? `Wave ${sim.wave} (∞)`
+      : `${sim.wave} / ${sim.totalWaves}`;
+
+  endSummary.innerHTML = `
+    <div class="summary-cell"><span class="stat-label">${sim.mode === "endless_levels" ? "ENDLESS REACHED" : "WAVE REACHED"}</span><br><strong>${waveLabel}</strong></div>
+    <div class="summary-cell"><span class="stat-label">SHARDS EARNED</span><br><strong style="color:#c084fc">+${sim.stats.shardsEarned} Shards</strong></div>
+    <div class="summary-cell"><span class="stat-label">HOSTILES CLEARED</span><br><strong>${sim.stats.kills}</strong></div>
+    <div class="summary-cell"><span class="stat-label">TOTAL DAMAGE</span><br><strong>${sim.stats.damageDealt.toLocaleString()}</strong></div>
+  `;
+  overlayEnd.classList.remove("hidden");
+  syncUI();
+}
+
+function syncUI() {
+  hudCore.textContent = `${sim.coreHp}/${sim.maxCoreHp}`;
+  hudCredits.textContent = String(sim.credits);
+  if (sim.mode === "endless_levels") {
+    hudWave.textContent = `LV ${sim.endlessLevel} • ${sim.wave}/${sim.totalWaves}`;
+  } else if (sim.endlessOverdrive) {
+    hudWave.textContent = `W ${sim.wave} • ∞`;
+  } else {
+    hudWave.textContent = `${sim.wave}/${sim.totalWaves}`;
+  }
+  hudShards.textContent = String(metaState.coreShards);
+
+  if (sim.mode === "endless_levels" && sim.activeMutator) {
+    hudMutatorPill.classList.remove("hidden");
+    hudMutator.textContent = sim.activeMutator.name;
+    hudMutatorPill.title = sim.activeMutator.description;
+  } else {
+    hudMutatorPill.classList.add("hidden");
+  }
+
+  const canCashout =
+    sim.phase === "prep" && ((sim.mode === "endless_levels" && sim.globalWave > 0) || sim.endlessOverdrive);
+  btnCashout.classList.toggle("hidden", !canCashout);
+
+  btnWave.disabled = sim.phase !== "prep";
+  btnWave.textContent =
+    sim.phase === "prep"
+      ? `Launch Wave ${sim.mode === "endless_levels" ? sim.globalWave + 1 : sim.wave + 1}`
+      : `Wave ${sim.mode === "endless_levels" ? sim.globalWave : sim.wave} Active`;
+
+  btnBoost.disabled = sim.rewardedBoostUsed || sim.phase === "victory" || sim.phase === "defeat";
+  btnBoost.textContent = sim.rewardedBoostUsed ? "Boost Used" : "+75 Overclock";
+
+  btnSpeed.textContent = `${sim.speedMultiplier}x`;
+  btnPause.textContent = sim.paused ? "Resume" : "Pause";
+
+  buildTowerButtons();
+
+  const sel = sim.towers.find((t) => t.id === selectedTowerId);
+  if (sel) {
+    const def = TOWERS[sel.type];
+    const st = sim.getTowerStats(sel);
+    const upCost = sim.getUpgradeCost(sel);
+    const sellVal = sim.getSellRefund(sel);
+    inspectorText.textContent = `${def.name} Lv.${sel.level} • DMG ${st.damage} • RNG ${Math.round(st.range)} • Kills ${sel.kills}`;
+    inspectorActions.classList.remove("hidden");
+    btnUpgrade.disabled = upCost === null || sim.credits < upCost;
+    btnUpgrade.textContent = upCost === null ? "Max Level" : `Upgrade (${upCost})`;
+    btnSell.textContent = `Sell (+${sellVal})`;
+  } else {
+    const def = TOWERS[buildType];
+    inspectorText.textContent = `Build Mode: ${def.name} (${sim.getTowerCost(buildType)} cr) — ${def.description}`;
+    inspectorActions.classList.add("hidden");
+  }
+}
+
+function canvasPointToTile(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = CANVAS_WIDTH / rect.width;
+  const scaleY = CANVAS_HEIGHT / rect.height;
+  const x = (clientX - rect.left) * scaleX;
+  const y = (clientY - rect.top) * scaleY;
+  return {
+    gx: Math.floor(x / TILE_SIZE),
+    gy: Math.floor(y / TILE_SIZE),
+  };
+}
+
+canvas.addEventListener("mousemove", (e) => {
+  hoverTile = canvasPointToTile(e.clientX, e.clientY);
+});
+
+canvas.addEventListener("mouseleave", () => {
+  hoverTile = null;
+});
+
+canvas.addEventListener("click", (e) => {
+  audio.unlock();
+  if (sim.phase === "victory" || sim.phase === "defeat" || sim.phase === "draft") return;
+  const { gx, gy } = canvasPointToTile(e.clientX, e.clientY);
+  const existing = sim.towers.find((t) => t.gx === gx && t.gy === gy);
+  if (existing) {
+    selectedTowerId = existing.id;
+    syncUI();
+    return;
+  }
+  const res = sim.placeTower(buildType, gx, gy);
+  if (res.ok) {
+    audio.playBuild();
+    selectedTowerId = res.tower.id;
+    syncUI();
+  }
+});
+
+btnWave.addEventListener("click", () => {
+  audio.unlock();
+  const res = sim.startNextWave();
+  if (res.ok) {
+    audio.playWaveStart();
+    analytics.track("wave_started", { wave: res.wave, map_id: sim.map.id });
+    syncUI();
+  }
+});
+
+btnBoost.addEventListener("click", async () => {
+  audio.unlock();
+  const res = await sdk.showRewardedBoost({
+    onPauseAudio: () => { sim.paused = true; },
+    onResumeAudio: () => { sim.paused = false; },
+  });
+  if (res.granted) {
+    const applied = sim.applyRewardedBoost();
+    if (applied.ok) {
+      audio.playCardPick();
+      analytics.track("rewarded_boost_used", { source: res.source, wave: sim.wave });
+      syncUI();
+    }
+  }
+});
+
+btnSpeed.addEventListener("click", () => {
+  sim.speedMultiplier = sim.speedMultiplier === 1 ? 2 : 1;
+  syncUI();
+});
+
+btnPause.addEventListener("click", () => {
+  sim.paused = !sim.paused;
+  syncUI();
+});
+
+btnMute.addEventListener("click", () => {
+  audio.setMuted(!audio.muted);
+  metaState.muted = audio.muted;
+  storage.saveMeta(metaState);
+  updateMuteButton();
+});
+
+btnLab.addEventListener("click", () => {
+  renderMenu();
+  overlayMenu.classList.remove("hidden");
+});
+
+btnCashout.addEventListener("click", () => {
+  audio.unlock();
+  sim.cashOutEndlessRun();
+});
+
+btnEndless.addEventListener("click", () => {
+  audio.unlock();
+  const res = sim.continueEndlessOverdrive();
+  if (res.ok) {
+    overlayEnd.classList.add("hidden");
+    if (!gameplayNotified) {
+      sdk.gameplayStart();
+      gameplayNotified = true;
+    }
+    renderDraftOverlay();
+    syncUI();
+  }
+});
+
+btnRerollSeed.addEventListener("click", () => {
+  inputSeed.value = String(Math.floor(100000 + Math.random() * 900000));
+});
+
+btnUpgrade.addEventListener("click", () => {
+  audio.unlock();
+  if (!selectedTowerId) return;
+  const res = sim.upgradeTower(selectedTowerId);
+  if (res.ok) {
+    audio.playBuild();
+    syncUI();
+  }
+});
+
+btnSell.addEventListener("click", () => {
+  if (!selectedTowerId) return;
+  const res = sim.sellTower(selectedTowerId);
+  if (res.ok) {
+    selectedTowerId = null;
+    syncUI();
+  }
+});
+
+btnDeselect.addEventListener("click", () => {
+  selectedTowerId = null;
+  syncUI();
+});
+
+btnDeploy.addEventListener("click", () => {
+  audio.unlock();
+  startNewRun();
+});
+
+btnEndRetry.addEventListener("click", () => {
+  audio.unlock();
+  startNewRun();
+});
+
+btnEndMenu.addEventListener("click", () => {
+  overlayEnd.classList.add("hidden");
+  renderMenu();
+  overlayMenu.classList.remove("hidden");
+});
+
+btnSupporter.addEventListener("click", () => overlaySupporter.classList.remove("hidden"));
+btnSupporterClose.addEventListener("click", () => overlaySupporter.classList.add("hidden"));
+
+for (const tabBtn of document.querySelectorAll(".tab-btn")) {
+  tabBtn.addEventListener("click", () => {
+    for (const b of document.querySelectorAll(".tab-btn")) b.classList.remove("active");
+    for (const p of document.querySelectorAll(".tab-panel")) p.classList.remove("active");
+    tabBtn.classList.add("active");
+    document.getElementById(`tab-${tabBtn.dataset.tab}`).classList.add("active");
+  });
+}
+
+window.addEventListener("keydown", (e) => {
+  if (!overlayMenu.classList.contains("hidden")) return;
+  if (e.key === "1") { selectedTowerId = null; buildType = "pulse"; syncUI(); }
+  else if (e.key === "2") { selectedTowerId = null; buildType = "arc"; syncUI(); }
+  else if (e.key === "3") { selectedTowerId = null; buildType = "cryo"; syncUI(); }
+  else if (e.key === "4") { selectedTowerId = null; buildType = "rail"; syncUI(); }
+  else if (e.key === " ") { e.preventDefault(); btnWave.click(); }
+  else if (e.key.toLowerCase() === "f") { btnSpeed.click(); }
+  else if (e.key.toLowerCase() === "p") { btnPause.click(); }
+  else if (e.key.toLowerCase() === "m") { btnMute.click(); }
+  else if (e.key === "Escape") { selectedTowerId = null; syncUI(); }
+});
+
+function dispatchEvents(events) {
+  let uiDirty = false;
+  for (const ev of events) {
+    if (ev.type === "sfx_shoot") {
+      audio.playShot(ev.towerType);
+    } else if (ev.type === "core_hit") {
+      audio.playCoreHit();
+      uiDirty = true;
+    } else if (ev.type === "wave_cleared") {
+      uiDirty = true;
+      if (sim.phase === "draft" || sim.phase === "level_transition") renderDraftOverlay();
+    } else if (ev.type === "run_ended") {
+      renderEndOverlay(ev.won);
+    }
+  }
+  if (uiDirty) syncUI();
+}
+
+function drawFrame(now) {
+  const dt = (now - lastFrameTime) / 1000;
+  lastFrameTime = now;
+
+  const prevKills = sim.stats.kills;
+  sim.step(dt);
+  const events = sim.drainEvents();
+  dispatchEvents(events);
+  if (sim.stats.kills !== prevKills) {
+    hudCredits.textContent = String(sim.credits);
+  }
+
+  renderCanvas(now / 1000);
+  requestAnimationFrame(drawFrame);
+}
+
+function renderCanvas(timeSec) {
+  ctx.fillStyle = "#060b16";
+  ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+  // Subtle tactical grid
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= GRID_COLS; x++) {
+    ctx.beginPath();
+    ctx.moveTo(x * TILE_SIZE, 0);
+    ctx.lineTo(x * TILE_SIZE, CANVAS_HEIGHT);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= GRID_ROWS; y++) {
+    ctx.beginPath();
+    ctx.moveTo(0, y * TILE_SIZE);
+    ctx.lineTo(CANVAS_WIDTH, y * TILE_SIZE);
+    ctx.stroke();
+  }
+
+  // Path tiles
+  const tileBg = sim.mapTheme?.tileBg || "rgba(30, 41, 59, 0.85)";
+  const pathGlow = sim.mapTheme?.pathGlow || "rgba(56, 189, 248, 0.35)";
+  const coreColor = sim.mapTheme?.coreColor || "#38bdf8";
+
+  for (const [gx, gy] of sim.orderedTiles) {
+    ctx.fillStyle = tileBg;
+    ctx.fillRect(gx * TILE_SIZE + 2, gy * TILE_SIZE + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+  }
+
+  // Center energy line along path
+  ctx.strokeStyle = pathGlow;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  sim.pixelPath.forEach((pt, idx) => {
+    if (idx === 0) ctx.moveTo(pt.x, pt.y);
+    else ctx.lineTo(pt.x, pt.y);
+  });
+  ctx.stroke();
+
+  // Spawn & Core markers
+  const start = sim.pixelPath[0];
+  const end = sim.pixelPath[sim.pixelPath.length - 1];
+  ctx.fillStyle = "#f43f5e";
+  ctx.beginPath();
+  ctx.arc(start.x, start.y, 14, 0, Math.PI * 2);
+  ctx.fill();
+
+  const pulse = 16 + Math.sin(timeSec * 4) * 3;
+  ctx.fillStyle = pathGlow;
+  ctx.beginPath();
+  ctx.arc(end.x, end.y, pulse + 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = coreColor;
+  ctx.beginPath();
+  ctx.arc(end.x, end.y, 15, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Subtle sector watermark in top-left corner
+  ctx.save();
+  ctx.font = "700 11px system-ui, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillStyle = "rgba(226, 232, 240, 0.45)";
+  const sectorLabel =
+    sim.mode === "endless_levels"
+      ? `${sim.map.name.toUpperCase()} • ${sim.activeMutator?.name.toUpperCase() || ""}`
+      : sim.endlessOverdrive
+      ? `${sim.map.name.toUpperCase()} • ENDLESS OVERDRIVE`
+      : sim.map.name.toUpperCase();
+  ctx.fillText(sectorLabel, 12, 18);
+  ctx.restore();
+
+  // Hover build preview
+  if (hoverTile && !selectedTowerId && sim.phase !== "draft" && sim.phase !== "victory" && sim.phase !== "defeat") {
+    const { gx, gy } = hoverTile;
+    if (gx >= 0 && gx < GRID_COLS && gy >= 0 && gy < GRID_ROWS) {
+      const valid = sim.canPlaceTower(gx, gy) && sim.credits >= sim.getTowerCost(buildType);
+      const cx = gx * TILE_SIZE + TILE_SIZE / 2;
+      const cy = gy * TILE_SIZE + TILE_SIZE / 2;
+      const def = TOWERS[buildType];
+      ctx.fillStyle = valid ? "rgba(16, 185, 129, 0.22)" : "rgba(244, 63, 94, 0.22)";
+      ctx.fillRect(gx * TILE_SIZE + 2, gy * TILE_SIZE + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+      ctx.strokeStyle = valid ? "rgba(56, 189, 248, 0.35)" : "rgba(244, 63, 94, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, def.range * sim.modifiers.rangeMult, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  // Towers
+  for (const tower of sim.towers) {
+    const def = TOWERS[tower.type];
+    if (tower.id === selectedTowerId) {
+      const st = sim.getTowerStats(tower);
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+      ctx.fillStyle = "rgba(56, 189, 248, 0.08)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(tower.x, tower.y, st.range, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Base pad
+    ctx.fillStyle = "#1e293b";
+    ctx.strokeStyle = def.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(tower.x - 19, tower.y - 19, 38, 38, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Turret barrel / emitter
+    ctx.save();
+    ctx.translate(tower.x, tower.y);
+    ctx.rotate(tower.angle);
+    ctx.fillStyle = def.color;
+    if (tower.type === "pulse") {
+      ctx.fillRect(0, -4, 19, 8);
+    } else if (tower.type === "rail") {
+      ctx.fillRect(-4, -3, 24, 6);
+    } else if (tower.type === "arc") {
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(12, 0);
+      ctx.lineTo(-8, 10);
+      ctx.lineTo(-8, -10);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Level pips
+    for (let l = 0; l < tower.level; l++) {
+      ctx.fillStyle = def.accent;
+      ctx.beginPath();
+      ctx.arc(tower.x - 10 + l * 10, tower.y + 14, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Beams / Chains / Rings
+  for (const b of sim.beams) {
+    const alpha = Math.max(0, b.life / b.maxLife);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = b.color;
+    if (b.kind === "ring") {
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.radius * (1 - alpha * 0.4), 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (b.kind === "chain") {
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      b.points.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.stroke();
+    } else if (b.kind === "line") {
+      ctx.lineWidth = 4 * alpha + 1;
+      ctx.beginPath();
+      ctx.moveTo(b.x1, b.y1);
+      ctx.lineTo(b.x2, b.y2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Projectiles
+  for (const p of sim.projectiles) {
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Enemies
+  for (const e of sim.enemies) {
+    ctx.fillStyle = e.hitFlash > 0 ? "#ffffff" : e.color;
+    ctx.beginPath();
+    if (e.isBoss) {
+      for (let k = 0; k < 8; k++) {
+        const a = (Math.PI * 2 * k) / 8 + timeSec * 0.6;
+        const px = e.x + Math.cos(a) * e.radius;
+        const py = e.y + Math.sin(a) * e.radius;
+        if (k === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    } else if (e.isElite) {
+      for (let k = 0; k < 6; k++) {
+        const a = (Math.PI * 2 * k) / 6;
+        const px = e.x + Math.cos(a) * e.radius;
+        const py = e.y + Math.sin(a) * e.radius;
+        if (k === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    } else {
+      ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+    }
+    ctx.fill();
+
+    if (e.isElite && e.hitFlash === 0) {
+      ctx.strokeStyle = "#99f6e4";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    if (e.slowTimer > 0) {
+      ctx.strokeStyle = "#22d3ee";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.radius + 3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // HP Bar
+    const bw = e.radius * 2.2;
+    const bh = 4;
+    const bx = e.x - bw / 2;
+    const by = e.y - e.radius - 9;
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.fillStyle = e.isBoss ? "#f59e0b" : "#10b981";
+    ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), bh);
+  }
+
+  // Particles
+  for (const pt of sim.particles) {
+    ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
+  }
+  ctx.globalAlpha = 1;
+
+  // Floating Texts
+  ctx.font = "bold 12px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  for (const ft of sim.floatingTexts) {
+    ctx.globalAlpha = Math.max(0, ft.life / 0.65);
+    ctx.fillStyle = ft.color;
+    ctx.fillText(ft.text, ft.x, ft.y);
+  }
+  ctx.globalAlpha = 1;
+}
+
+renderMenu();
+syncUI();
+requestAnimationFrame(drawFrame);
+
+})();
+</script>
+</body>
+</html>

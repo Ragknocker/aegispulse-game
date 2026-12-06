@@ -5,7 +5,7 @@
     "extracted_size_bytes": 211351,
     "max_single_file_bytes": 47747,
     "file_count": 14,
-    "sha256": "c5c5e508362d4537d35b8848a0d0bb2aa5a5249fed01d94a518667776076dd77"
+    "sha256": "35b2bad8874d86eb7587936664eafe8da69179f44cade0b4bd57c2117b825a61"
   },
   "crazygames": {
     "zip_path": "C:\\Users\\Abhinav\\.gemini\\antigravity\\scratch\\aegis-pulse-studio\\dist\\aegis-pulse-crazygames.zip",
@@ -13,11 +13,16 @@
     "extracted_size_bytes": 211425,
     "max_single_file_bytes": 47747,
     "file_count": 14,
-    "sha256": "ea2cfc4a74fe3dab0a700a2cefa0bc78749fb3d609391e01b32398ffa71326fe"
+    "sha256": "d9ed50fec6c6c93022dd6b5e5f89e0805f757b3f6404d4da7dda38feaf828e8e"
   },
   "standalone": {
     "path": "C:\\Users\\Abhinav\\.gemini\\antigravity\\scratch\\aegis-pulse-studio\\dist\\AegisPulse_Standalone.html",
     "size_bytes": 99145,
     "sha256": "ec372d50d4bea32a3f73358580f68ccf3327082e55d179af87e1ecd2637de649"
+  },
+  "supporter_pack": {
+    "zip_path": "C:\\Users\\Abhinav\\.gemini\\antigravity\\scratch\\aegis-pulse-studio\\dist\\aegis-pulse-commander-pack.zip",
+    "zip_size_bytes": 112387,
+    "sha256": "1871c7a8af6dc27d70b710f8e8493149d503d5a593a8ff5fc1baa4be2b2e701e"
   }
 }

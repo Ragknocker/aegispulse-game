@@ -1,10 +1,11 @@
-# 03. Publishing Package & Platform Submission Checklists
+# 03. Publishing Package & Platform Submission Checklists (`v1.1.0`)
 
 ## 1. Ready-to-Upload Artifacts (`dist/`)
-Generated automatically by `C:\Python312\python.exe tools\package_release.py`:
-- **itch.io Build:** [aegis-pulse-itchio.zip](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/dist/aegis-pulse-itchio.zip) (`134,771` bytes zipped / `188,772` bytes extracted, `13` files, `index.html` at root)
-- **CrazyGames Build:** [aegis-pulse-crazygames.zip](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/dist/aegis-pulse-crazygames.zip) (`134,806` bytes zipped / `188,846` bytes extracted, `13` files, includes `crazygames-sdk-v3.js`)
-- **Offline Windows Build:** [AegisPulse_Standalone.html](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/dist/AegisPulse_Standalone.html) (`76,107` bytes, single-file zero-CORS playable)
+Generated automatically by `package_release.py`:
+- **itch.io / Game Jolt / Newgrounds HTML5 Build:** [aegis-pulse-itchio.zip](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/dist/aegis-pulse-itchio.zip) (`index.html` at root, `14` files, `< 220 KB` extracted)
+- **CrazyGames HTML5 Build:** [aegis-pulse-crazygames.zip](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/dist/aegis-pulse-crazygames.zip) (`14` files, includes `crazygames-sdk-v3.js` tag)
+- **Offline Windows Build:** [AegisPulse_Standalone.html](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/dist/AegisPulse_Standalone.html) (single-file zero-CORS playable)
+- **Optional Supporter Pack (`$2.99+` PWYW Tier):** [aegis-pulse-commander-pack.zip](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/dist/aegis-pulse-commander-pack.zip) (offline standalone HTML + high-res wallpapers + GDD)
 - **Store Artwork (`game/assets/`):**
   - Icon (`512x512`): [icon_512.png](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/game/assets/icon_512.png)
   - itch.io Cover (`630x500`): [cover_630x500.png](file:///C:/Users/Abhinav/.gemini/antigravity/scratch/aegis-pulse-studio/game/assets/cover_630x500.png)
@@ -19,40 +20,50 @@ Generated automatically by `C:\Python312\python.exe tools\package_release.py`:
 **Aegis Pulse: Grid Defense**
 
 ### Short Tagline (<= 80 chars)
-Build tactical towers, draft roguelite overclock cards, and defend the Core.
+Build tactical towers, draft overclock cards, and survive endless levels.
 
 ### Full Store Description
-> **Aegis Pulse: Grid Defense** blends classic tactical tower defense with fast roguelite build-crafting and permanent meta-progression.
+> **Aegis Pulse: Grid Defense** blends tactical tower defense with fast roguelite build-crafting, permanent meta-progression, and infinite procedural Endless Levels.
 >
 > **Key Features**
 > - **4 Synergistic Towers:** Pulse Turret, Arc Pylon (chain lightning), Cryo Emitter (AoE slow), and Rail Cannon (armor-piercing beam).
-> - **Roguelite Wave Drafts:** Choose 1 of 3 Overclock Modules after every cleared wave to build wild combos like *Thermal Shock + Cryo* or *Tesla Forking + Arc*.
-> - **3 Tactical Sectors:** Relay Corridor, Twin Switchback, and Spiral Crucible.
+> - **Roguelite Wave Drafts:** Choose 1 of 3 Overclock Modules after every cleared wave to build combos like *Thermal Shock + Cryo* or *Tesla Forking + Arc*.
+> - **3 Tactical Campaign Sectors + Endless Overdrive (Wave 16+):** Clear Wave 15 and push your surviving defense into infinite scaling waves.
+> - **Sector ∞: Endless Protocol:** Infinite procedurally generated sectors (5 waves per level) with rotating biome themes, tactical mutators, and 100% tower credit refunds between levels.
 > - **Permanent Core Lab:** Earn Core Shards every run to unlock new sectors and permanent upgrades.
 > - **Lightweight & Instant:** Loads in under a second on any desktop or laptop browser, with 2x speed, hotkeys (`1–4`, `Space`, `F`, `M`), and mute controls.
 
 ### Tags
-`tower-defense`, `roguelite`, `strategy`, `sci-fi`, `incremental`, `html5`, `browser`
+`tower-defense`, `roguelite`, `strategy`, `sci-fi`, `incremental`, `endless`, `html5`
 
 ---
 
-## 3. Platform Submission Checklists
+## 3. Multi-Platform Publishing & Monetization Steps (`₹0` Upfront)
 
-### itch.io (₹0)
-- [x] `Kind of project`: **HTML**
-- [x] Upload `dist/aegis-pulse-itchio.zip` (`index.html` at root, relative paths, `< 500 MB` extracted, `< 1,000` files)
-- [x] Check **"This file will be played in browser"**
-- [x] Viewport dimensions: `1280 x 720` (with **Fullscreen button** enabled and **Mobile friendly** checked)
-- [x] Pricing: **Free / Pay What You Want** (`$0` minimum, suggested `$2` or `$5` optional tip)
-- [x] Upload `cover_630x500.png` + 3–5 live gameplay screenshots
+### A. itch.io (PWYW Tips + Optional `$2.99` Commander Pack)
+- **Submit URL:** https://itch.io/game/new
+- **Kind of project:** `HTML`
+- **Upload 1 (Playable Browser):** `dist/aegis-pulse-itchio.zip` → check **"This file will be played in browser"** (`1280 x 720`, Fullscreen button ON, Mobile friendly ON).
+- **Upload 2 (Optional Supporter Pack):** `dist/aegis-pulse-commander-pack.zip` → set **"Minimum price to download this file"** to `$2.99` (keeps the browser game 100% free while letting supporters buy the offline + wallpaper pack).
+- **Pricing:** `₹0 / Free` or `Pay What You Want` (`$0` minimum, suggested `$2.00` or `$5.00`).
+- **Revenue Share:** Account Settings → Seller → Open Revenue Sharing slider (`0%`–`10%` platform cut; standard Stripe/PayPal processing fees apply).
 
-### CrazyGames (₹0)
-- [x] Upload `dist/aegis-pulse-crazygames.zip` (`188 KB << 50 MB` initial limit)
-- [x] Verified: In-game **SFX: ON/OFF** mute toggle present (`#btn-mute`)
-- [x] Verified: `gameplayStart()` / `gameplayStop()` and rewarded ad hooks wrapped in `try/catch` for AdBlocker resilience
-- [x] Verified: Instant gameplay entry (`Deploy Sector`), PEGI-appropriate abstract sci-fi visuals, zero external links shown when `isPortalRestricted()` is true
-- [ ] Submit for **Basic Launch** (`7–21` day soft launch), monitor CrazyGames retention dashboard, then request **Full Launch**
+### B. CrazyGames (Ad Revenue Share via CrazyGames SDK)
+- **Submit URL:** https://developer.crazygames.com/
+- **Upload:** `dist/aegis-pulse-crazygames.zip` (already includes `crazygames-sdk-v3.js`, `SFX: ON/OFF` mute toggle, and `isPortalRestricted()` hiding external supporter links).
+- **Rollout:** Start in **Basic Launch** (`7–21` days retention test) → once promoted to **Full Launch**, ad revenue share activates automatically on `gameplayStart()` / `gameplayStop()` and the `+75 Overclock` rewarded ad hook.
+- **Note:** Keep it non-exclusive so you can earn on itch.io, Game Jolt, and GitHub Pages simultaneously.
 
-### Game Jolt & GitHub Pages (₹0)
-- [x] Upload `dist/aegis-pulse-itchio.zip` as browser build on Game Jolt (enable Charged Stickers on devlogs)
-- [x] Optionally host `game/` on GitHub Pages as a canonical landing page & playable web demo
+### C. Game Jolt (Charged Stickers + Tips)
+- **Submit URL:** https://gamejolt.com/dashboard/games/add
+- **Upload:** `dist/aegis-pulse-itchio.zip` as HTML5 Browser package (`1280 x 720`).
+- **Monetization:** Enable **Charged Stickers** on your game page & short GIF devlogs (fans place daily-quest stickers -> convert to Gems -> `$20` min payout), plus optional PWYW/Supporter Pack download.
+
+### D. Newgrounds (Page Ad Share + Community Discovery)
+- **Submit URL:** https://www.newgrounds.com/projects/games/new
+- **Upload:** `dist/aegis-pulse-itchio.zip` (`index.html` at root, `960x540` or `1280x720` viewport).
+
+### E. GitHub Pages (Canonical `₹0` Web Landing Page)
+- **Settings URL:** https://github.com/Ragknocker/aegispulse-game/settings/pages
+- **Source:** Branch `main`, folder `/ (root)` → live at `https://ragknocker.github.io/aegispulse-game/`.
+- Link your itch.io page / Ko-fi tip jar from your README and marketing clips.

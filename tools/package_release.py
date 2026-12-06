@@ -124,10 +124,30 @@ def package_all() -> dict:
     # 3. Standalone Offline Windows HTML
     standalone_info = build_standalone_html(DIST_DIR / "AegisPulse_Standalone.html")
 
+    # 4. Optional Supporter Pack ZIP (for itch.io $2.99+ / PWYW tier, zero pay-to-win)
+    supporter_zip = DIST_DIR / "aegis-pulse-commander-pack.zip"
+    supporter_items = [
+        (DIST_DIR / "AegisPulse_Standalone.html", "AegisPulse_Standalone.html"),
+        (GAME_DIR / "assets" / "banner_1280x720.png", "wallpapers/banner_1280x720.png"),
+        (GAME_DIR / "assets" / "portrait_600x800.png", "wallpapers/portrait_600x800.png"),
+        (GAME_DIR / "assets" / "icon_512.png", "wallpapers/icon_512.png"),
+        (ROOT / "docs" / "02_GDD.md", "docs/Aegis_Pulse_GDD.md"),
+    ]
+    with zipfile.ZipFile(supporter_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        for src_path, arcname in supporter_items:
+            if src_path.exists():
+                zf.write(src_path, arcname=arcname)
+    supporter_info = {
+        "zip_path": str(supporter_zip),
+        "zip_size_bytes": supporter_zip.stat().st_size,
+        "sha256": _sha256(supporter_zip),
+    }
+
     manifest = {
         "itchio": itch_info,
         "crazygames": cg_info,
         "standalone": standalone_info,
+        "supporter_pack": supporter_info,
     }
     (DIST_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return manifest
